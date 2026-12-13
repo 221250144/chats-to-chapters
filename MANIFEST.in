@@ -1,0 +1,7 @@
+include CONTRIBUTING.md SECURITY.md
+include docs/formats.md docs/methods.md docs/reading.md
+include docs/figures/duo.svg docs/figures/group.svg
+include examples/__init__.py examples/extension.py examples/discover.py
+include scripts/__init__.py scripts/reproduce.py
+include tests/__init__.py tests/test_*.py
+global-exclude *.local.* .DS_Store *.pyc

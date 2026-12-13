@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 338" width="820" height="338" role="img" aria-label="谁引用了谁" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<title>谁引用了谁</title><rect width="100%" height="100%" fill="#fffcf6"/>
+<text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">08</text>
+<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">谁引用了谁</text>
+<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">行是引用者，列是原作者。全部 31 次跨人引用，矩阵展示发言量前八位。</text>
+<rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
+<text x="264.5" y="121" fill="#536971" font-size="14" text-anchor="middle">海盐</text>
+<text x="34" y="163" fill="#192d35" font-size="16" text-anchor="start">海盐</text>
+<rect x="190.00" y="138.00" width="145.00" height="41.00" rx="4" fill="#fffcf6"><title>海盐 → 海盐 · 0 次</title></rect>
+<text x="262.5" y="164" fill="#192d35" font-size="15" text-anchor="middle">—</text>
+<rect x="339.00" y="138.00" width="145.00" height="41.00" rx="4" fill="#a43850"><title>海盐 → 潮汐 · 5 次</title></rect>
+<text x="411.5" y="164" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="488.00" y="138.00" width="145.00" height="41.00" rx="4" fill="#a43850"><title>海盐 → 芦苇 · 3 次</title></rect>
+<text x="560.5" y="164" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">3</text>
+<rect x="637.00" y="138.00" width="145.00" height="41.00" rx="4" fill="#ce736b"><title>海盐 → 松子 · 2 次</title></rect>
+<text x="709.5" y="164" fill="#192d35" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<text x="413.5" y="121" fill="#536971" font-size="14" text-anchor="middle">潮汐</text>
+<text x="34" y="208" fill="#192d35" font-size="16" text-anchor="start">潮汐</text>
+<rect x="190.00" y="183.00" width="145.00" height="41.00" rx="4" fill="#a43850"><title>潮汐 → 海盐 · 5 次</title></rect>
+<text x="262.5" y="209" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="339.00" y="183.00" width="145.00" height="41.00" rx="4" fill="#fffcf6"><title>潮汐 → 潮汐 · 0 次</title></rect>
+<text x="411.5" y="209" fill="#192d35" font-size="15" text-anchor="middle">—</text>
+<rect x="488.00" y="183.00" width="145.00" height="41.00" rx="4" fill="#a43850"><title>潮汐 → 芦苇 · 3 次</title></rect>
+<text x="560.5" y="209" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">3</text>
+<rect x="637.00" y="183.00" width="145.00" height="41.00" rx="4" fill="#edece7"><title>潮汐 → 松子 · 0 次</title></rect>
+<text x="709.5" y="209" fill="#192d35" font-size="15" text-anchor="middle">0</text>
+<text x="562.5" y="121" fill="#536971" font-size="14" text-anchor="middle">芦苇</text>
+<text x="34" y="253" fill="#192d35" font-size="16" text-anchor="start">芦苇</text>
+<rect x="190.00" y="228.00" width="145.00" height="41.00" rx="4" fill="#a43850"><title>芦苇 → 海盐 · 3 次</title></rect>
+<text x="262.5" y="254" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">3</text>
+<rect x="339.00" y="228.00" width="145.00" height="41.00" rx="4" fill="#ce736b"><title>芦苇 → 潮汐 · 2 次</title></rect>
+<text x="411.5" y="254" fill="#192d35" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<rect x="488.00" y="228.00" width="145.00" height="41.00" rx="4" fill="#fffcf6"><title>芦苇 → 芦苇 · 0 次</title></rect>
+<text x="560.5" y="254" fill="#192d35" font-size="15" text-anchor="middle">—</text>
+<rect x="637.00" y="228.00" width="145.00" height="41.00" rx="4" fill="#ce736b"><title>芦苇 → 松子 · 2 次</title></rect>
+<text x="709.5" y="254" fill="#192d35" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<text x="711.5" y="121" fill="#536971" font-size="14" text-anchor="middle">松子</text>
+<text x="34" y="298" fill="#192d35" font-size="16" text-anchor="start">松子</text>
+<rect x="190.00" y="273.00" width="145.00" height="41.00" rx="4" fill="#edece7"><title>松子 → 海盐 · 0 次</title></rect>
+<text x="262.5" y="299" fill="#192d35" font-size="15" text-anchor="middle">0</text>
+<rect x="339.00" y="273.00" width="145.00" height="41.00" rx="4" fill="#a43850"><title>松子 → 潮汐 · 4 次</title></rect>
+<text x="411.5" y="299" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
+<rect x="488.00" y="273.00" width="145.00" height="41.00" rx="4" fill="#ce736b"><title>松子 → 芦苇 · 2 次</title></rect>
+<text x="560.5" y="299" fill="#192d35" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<rect x="637.00" y="273.00" width="145.00" height="41.00" rx="4" fill="#fffcf6"><title>松子 → 松子 · 0 次</title></rect>
+<text x="709.5" y="299" fill="#192d35" font-size="15" text-anchor="middle">—</text>
+</svg>
