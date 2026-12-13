@@ -1,46 +1,83 @@
-# chat-yearbook · 聊天记录分析与年鉴复现
+# Chats to Chapters · 聊以成书
 
-用 Python 分析已经导出的私聊和群聊。给定一个会话，计算聊天节奏和引用关系，按年份找回相关段落，再把有原文依据的解读整理成一份静态年鉴。
+**聊着聊着，就成了一本书。**
 
-**两个人互相引用的次数完全一样，他们的互动方式也一样吗？** 仓库里用两组虚构对话，把从读入一条消息到复核一句解读的过程完整跑了一遍。
+Turn everyday conversations into chapters of your life.
 
-## 一条命令复现
+一个把聊天记录写成互动纪念册的开源 Agent Skill。给它一份已经导出的私聊或群聊，智能体回读对话，写下几年里变过的习惯、只有彼此懂的玩笑，或一群人怎样把一件事做成。Python 负责计算、核对引文和排版。
 
-在仓库根目录运行，Python 3.9 及以上，基础流程仅使用标准库。
+![情侣、好友、群聊三份虚构样书的手机封面](docs/preview/editions.png)
 
-```sh
-python3 -m chat_yearbook demo
-```
+| 打开虚构样书 | 里面写了什么 | 对照材料 |
+| --- | --- | --- |
+| [情侣 · 等下一班船](examples/books/couple.html) | 约好早上六点赶船。两年后，出发时间改成了十点半。 | [53 条对话](chat_yearbook/samples/duo.jsonl) · [6 篇书稿](chat_yearbook/samples/couple.book.json) |
+| [好友 · 路灯下见](examples/books/friendship.html) | 第一次见面认错了一棵树。后来再见时，碰头地点只要说四个字。 | [45 条对话](chat_yearbook/samples/friendship.jsonl) · [6 篇书稿](chat_yearbook/samples/friendship.json) |
+| [群聊 · 旧书摊的三个春天](examples/books/group.html) | 四个人轮班摆摊，一张交接表改了又改。可以按成员和搭档翻读。 | [60 条对话](chat_yearbook/samples/group.jsonl) · [14 篇书稿](chat_yearbook/samples/group.book.json) |
 
-| 示例 | 直接文字 | 跨人引用 | 读取原始数据和带引文的解读 | 生成结果 |
-| --- | ---: | ---: | --- | --- |
-| 小雨和风筝去堤岸 | 53 | 14 | [对话](chat_yearbook/samples/duo.jsonl) · [解读](chat_yearbook/samples/duo.json) | `out/demo/duo/` |
-| 四个人一起摆旧书摊 | 60 | 31 | [对话](chat_yearbook/samples/group.jsonl) · [解读](chat_yearbook/samples/group.json) | `out/demo/group/` |
+在 GitHub 打开 HTML 文件后点 **Download raw file**，下载到本机用浏览器打开。页面内置插画、图表和交互，无需启动服务器。以上人物和对话全部虚构。
 
-每份结果有独立的 `report.html`、`report.md`、`metrics.json`、三张 CSV 表和九张 SVG 图。可以直接打开 HTML，或从 JSON 继续分析。无需账号、服务器或模型。
+## 装进 Codex
 
-## 一次能复核的分析
-
-![旧书摊群聊的引用矩阵，行是引用者，列是原作者](docs/figures/group.svg)
-
-海盐和潮汐各引用了对方 5 次。按年拆开，方向发生了变化。
+需要 Git 和 Python 3.9 或更高版本。这个仓库本身就是一份 Skill，脚本和模板一起安装。按 [Codex 的用户级 Skill 目录约定](https://developers.openai.com/codex/skills/)，在 macOS 或 Linux 上执行以下命令。
 
 ```sh
-python3 -m examples.extension
+mkdir -p "$HOME/.agents/skills"
+git clone https://github.com/221250144/chats-to-chapters.git "$HOME/.agents/skills/chats-to-chapters"
 ```
 
-| 引用者 → 原作者 | 2023 | 2024 | 2025 |
-| --- | ---: | ---: | ---: |
-| 海盐 → 潮汐 | 0 | 2 | 3 |
-| 潮汐 → 海盐 | 3 | 1 | 1 |
+Windows PowerShell 可以使用 `git clone https://github.com/221250144/chats-to-chapters.git "$HOME/.agents/skills/chats-to-chapters"`。打开新会话，如未发现该 Skill，重启 Codex。其他支持 [SKILL.md](SKILL.md) 的智能体可按其安装方式使用本仓库根目录。
 
-想知道这些变化对应什么事，可以先按成员筛出互相引用的片段，再读两年的上下文。
+也可以从 [Actions](https://github.com/221250144/chats-to-chapters/actions/workflows/ci.yml) 中通过检查的 main 推送下载 `chats-to-chapters-skill.zip`，将整个文件夹解压到用户的 skills 目录。构建产物保存 30 天。
+
+把下面的文件名换成自己的。在当前智能体可以阅读这些聊天内容的前提下，直接告诉它想做什么。
+
+> $chats-to-chapters 请用附件里的好友聊天记录做一本纪念册。覆盖所有年份，找找那些隔了很久又被接上的玩笑。两个人叫小南和阿北，成品不放原话。给我能直接打开的网页和九张图。
+
+> $chats-to-chapters 读这份群聊导出，写每个人实际做过的事，再看看哪几对朋友常搭档。可以在私有网页里保留少量原句，另做九页 PDF。
+
+智能体根据 [写作指南](references/storytelling.md) 完成选材、写稿和复核。无需额外配置模型密钥。不指定关系时，双人聊天用好友模板。只有明确指明情侣时才采用情侣版。
+
+## 先用虚构对话试一次
+
+在仓库根目录运行。基础版只用 Python 标准库。
 
 ```sh
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --pair P2 P3 --quoted --one-per-year
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 34 --show-text
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 45 --show-text
+python3 scripts/chapters.py showcase -o out/books
 ```
+
+双击 `out/books/couple/index.html`、`out/books/friendship/index.html` 或 `out/books/group/index.html`。三本书都能按年切换统计，翻看跨年故事，对比两年的月度分布。群聊还可以筛选人物和两人组合。
+
+要生成高清九图和 PDF，可在独立环境里安装可选依赖。需要可用的中文字体。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install '.[album]'
+.venv/bin/python -m playwright install chromium
+.venv/bin/python scripts/chapters.py showcase --mode group --album -o out/with-album
+```
+
+![旧书摊样书的九张竖版图，包含日历、年度、时段、首尾句、引用与共同话题](docs/preview/album.png)
+
+图册包含 9 张 1800 × 2400 的 PNG、九宫格、图片压缩包和 9 页 PDF。图册展示统计、主题词和代称，故事及获准的原句留在 HTML 和 Markdown 里。
+
+## 换成自己的记录
+
+支持单会话的 JSON、JSONL、CSV、QQ Chat Exporter 普通 JSON、QQ 文字 JSONL，以及 ChatLab 0.0.2 的文字子集。其他平台可先转换成[通用格式](docs/formats.md)。项目不登录聊天软件，也不读取加密数据库。
+
+命令行也能独立运行。将私人文件放在仓库之外。
+
+```sh
+python3 scripts/chapters.py inspect ../private/chat.jsonl
+python3 scripts/chapters.py build ../private/chat.jsonl -o ../private/stats
+```
+
+`build` 单独运行会生成带图表和统计旁注的网页。要加入故事，由 Skill 或作者在 `prepare` 生成的书稿里写好解读，再执行 `verify` 和 `build --config`。`showcase` 使用已写好的虚构书稿。三条路径共用同一套排版和校验。详见[从导出到成书](docs/editions.md)。
+
+**隐私。** Python 分析和排版在本机执行。让远程智能体回读时，原文会进入该智能体的上下文。只需本地统计时直接使用命令行，不附加原始文件给远程模型。网页默认不嵌入原句。代称、故事、日期和图表仍可能识别个人，分享前请检查内容和参与者授权。[数据边界](SECURITY.md)
+
+## 数字之外，怎么写出故事
+
+虚构的旧书摊群里，海盐和潮汐各引用了对方 5 次。回到交接表的两段对话，才看清分工换过一次。
 
 > 2024 · 潮汐　有退书的位置吗<br>
 > 2024 · 海盐　漏了，加一列
@@ -48,68 +85,22 @@ python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 45 --show
 > 2025 · 海盐　交接表也得改，不能只记卖出去的<br>
 > 2025 · 潮汐　我画了个交换栏，等会发过来
 
-这两次改表，一次是潮汐挑出遗漏，海盐动手补上，另一次则是海盐提醒，潮汐已经画好了新栏。数字给出了值得回看的方向，具体分工要回到对话里核对。把这个观察写进 [group.json](chat_yearbook/samples/group.json) 时只记录解读和消息编号，导出时再从同一份输入取原话。
-
-另一个例子里，小雨在 15 个有聊天记录的日子里开了 8 次头，风筝有 9 次说了当天最后一句。用 `--query 相机 --one-per-year` 可以找回同一个话题跨年的变化。
-
-![双人示例的首句和末句，按有记录的自然日统计](docs/figures/duo.svg)
-
-## 不知道从哪里读起
-
-在仓库根目录运行 `python3 -m examples.discover`，无需先猜关键词。脚本按语言相似度给虚构群聊分组，并返回每组各年份的代表片段编号。例如，最大一组会选出 2023 年还剩几本书、2024 年怎么交接、2025 年少记一本的三段。用 `scenes --at` 查看上下文，再决定如何概括这组话题。[聚类示例与限制](docs/reading.md#先探索再提问)
-
-## 换成自己的数据
-
-只读已经导出的单会话文字。支持通用 JSON 数组、JSONL、CSV、QQ Chat Exporter 普通 JSON、QQ 文字 JSONL 和 ChatLab 0.0.2 文字子集。[字段与格式限制](docs/formats.md)
-
-把原始文件和私人结果放在仓库之外。下面假定文件叫 `../private/chat.jsonl`。
+去年潮汐提问，海盐补表。今年海盐刚想到缺口，潮汐已经把那一栏画好了。这就是群聊样书里《交接表上的来回》的来处。
 
 ```sh
-python3 -m chat_yearbook inspect ../private/chat.jsonl
-python3 -m chat_yearbook analyze ../private/chat.jsonl -o ../private/stats
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --pair P2 P3 --quoted --one-per-year
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 34 --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 45 --show-text
 ```
 
-默认使用 `P1`、`P2` 等编号，不导出原话。需要写解读时，先生成一份本地 JSON 草稿。编辑方式和检索命令见[分析手册](docs/reading.md)。
+## 改进项目
 
-```sh
-python3 -m chat_yearbook init ../private/chat.jsonl -o ../private/notes.json
-python3 -m chat_yearbook scenes ../private/chat.jsonl --query "出发" --one-per-year
-python3 -m chat_yearbook analyze ../private/chat.jsonl --config ../private/notes.json -o ../private/annotated
-```
-
-- 加 `--since 2024-01-01 --until 2024-12-31` 可以限定时期。默认读完整输入。
-- 在终端查看命中段落用 `--show-text`。把选定的原句写进 HTML 和 Markdown 需额外指定 `--include-quotes`。演示数据已开启摘录。
-- 添加过消息或换过数据，旧草稿会被拒绝。输出目录若有不同结果，也会停止，避免覆盖。
-- 代号、时间、关系图和人工解读仍可能暴露身份。分享前请征得参与者同意，并逐项检查。[隐私与报告问题](SECURITY.md)
-
-## 在自己的代码里使用
-
-```python
-from chat_yearbook import analyze, find_scenes, load
-
-tx = load("chat_yearbook/samples/group.jsonl")
-metrics = analyze(tx, terms=["交接表", "换书"])
-print(metrics["summary"]["quotes"])  # 31
-
-for scene in find_scenes(tx, pair=("P2", "P3"), quoted=True, one_per_year=True):
-    print(scene.as_dict())  # 仅日期、编号、发言人和引用边
-```
-
-| 想改哪里 | 从这里读 |
+| 想做的事 | 从这里开始 |
 | --- | --- |
-| 适配新的导出格式 | [Record 与 normalize](chat_yearbook/model.py) · [内置读取器](chat_yearbook/adapters.py) |
-| 写一个新统计量 | [统计函数](chat_yearbook/analysis.py) · [自定义读取器和按年比较](examples/extension.py) |
-| 寻找跨年片段 | [词项检索](chat_yearbook/scenes.py) · [可选本地 ONNX 检索](chat_yearbook/semantic.py) |
-| 编排解读和引文 | [配置校验](chat_yearbook/notes.py) · [双人和群聊分析手册](docs/reading.md) |
-| 换图或调整输出 | [九张 SVG](chat_yearbook/figures.py) · [报告和表格](chat_yearbook/report.py) · [指标字典](docs/methods.md) |
+| 调整智能体的写法 | [Skill](SKILL.md) · [情侣](references/couple.md) · [好友](references/friendship.md) · [群聊](references/group.md) |
+| 写新读取器或统计量 | [字段规范](docs/formats.md) · [Python 扩展示例](examples/extension.py) · [指标说明](docs/methods.md) |
+| 找跨年材料 | [本地检索与可选 ONNX 模型](docs/reading.md) · [话题分组](chat_yearbook/discovery.py) |
+| 调整书页与图册 | [交互网页](chat_yearbook/edition.py) · [版式和插画](chat_yearbook/assets) · [图册](chat_yearbook/album.py) |
+| 验证或打包 | [贡献指南](CONTRIBUTING.md) · [Skill 打包脚本](scripts/build_skill.py) |
 
-需要从仓库外调用时，可在虚拟环境里运行 `python3 -m pip install -e .`，之后使用 `chat-yearbook --help`。可选的向量检索需要自行准备本地模型。[使用条件与示例](docs/reading.md#可选的本地向量检索)
-
-## 验证与贡献
-
-```sh
-python3 -m unittest discover -s tests -v
-python3 -m scripts.reproduce
-```
-
-第二条命令在临时目录重建两份报告，检查上方的统计结论，并逐字节比较 README 引用的两幅图。新增格式、指标和反例都欢迎通过 PR 贡献，请只提交虚构数据。[贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+已有 `chat-yearbook` 用户可以继续使用 `python3 -m chat_yearbook`、`demo`、`analyze` 和旧的 Python API。项目使用 [MIT 许可证](LICENSE)。

@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.svg linguist-generated=true
+docs/preview/*.png binary
+examples/books/*.html linguist-generated=true

@@ -1,0 +1,127 @@
+"""Commands used both by the installed Skill and the Python CLI."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from .adapters import load
+from .edition import compose
+from .manuscript import MODES, coverage, edition_draft, proofread, resolve
+from .model import InputError
+from .notes import load_config
+from .research import passages, prepare
+
+SAMPLES = {
+    "couple": ("duo.jsonl", "couple.book.json"),
+    "friendship": ("friendship.jsonl", "friendship.json"),
+    "group": ("group.jsonl", "group.book.json"),
+}
+
+
+def add_commands(commands, source, dates):
+    plan = commands.add_parser(
+        "prepare", parents=[source, dates], help="生成不含正文的回读线索与绑定输入的空书稿"
+    )
+    plan.add_argument("-o", "--output", type=Path, required=True)
+    plan.add_argument("--mode", choices=MODES, help="默认使用 group 或 friendship")
+    plan.add_argument("--clusters", type=int, default=4, help="默认 4 组，0 跳过，最高 30")
+    plan.add_argument("--model-dir", type=Path, help="用本机 ONNX 权重给片段分组")
+    page = commands.add_parser(
+        "read", parents=[source, dates], help="按顺序分批查看对话片段，可限定人物"
+    )
+    page.add_argument("--config", type=Path, help="使用书稿绑定的来源和日期范围")
+    page.add_argument("--after", type=int, default=0, help="从上一批的 next_after 继续")
+    page.add_argument("--person", help="只读该成员参与的片段，例如 P3")
+    page.add_argument("--limit", type=int, default=5, help="每批 1 至 30 段")
+    page.add_argument("--show-text", action="store_true", help="将命中片段原文打印到当前终端")
+    audit = commands.add_parser(
+        "verify", parents=[source], help="核对书稿、引文位置、年代和成员覆盖"
+    )
+    audit.add_argument("--config", type=Path, required=True)
+    audit.add_argument(
+        "--show-text", action="store_true", help="并列显示正文与所引用的证据，请仅在获准时使用"
+    )
+    audit.add_argument("--strict", action="store_true", help="未覆盖年份或关键篇章时返回非零退出码")
+    build = commands.add_parser("build", parents=[source], help="生成独立互动年鉴、Markdown 和图表")
+    build.add_argument("--config", type=Path, help="已编辑的书稿，省略则生成统计版")
+    build.add_argument("--mode", choices=MODES, help="统计版的模板，已有书稿时沿用书稿设置")
+    build.add_argument("--strict", action="store_true")
+    build.add_argument("-o", "--output", type=Path, required=True)
+    build.add_argument(
+        "--include-quotes", action="store_true", help="在网页和 Markdown 中嵌入挑选过的原句"
+    )
+    build.add_argument("--album", action="store_true", help="另存九张 PNG、九页 PDF、预览和 ZIP")
+    demo = commands.add_parser("showcase", help="从虚构数据重建情侣、好友、群聊三套完整示例")
+    demo.add_argument("-o", "--output", type=Path, default=Path("out/chapters"))
+    demo.add_argument("--mode", choices=MODES)
+    demo.add_argument("--album", action="store_true")
+
+
+def showcase(dest, mode=None, album=False):
+    samples = Path(__file__).parent / "samples"
+    stats = {}
+    for key, (source, config) in SAMPLES.items():
+        if mode and mode != key:
+            continue
+        stats[key] = compose(
+            load(samples / source),
+            Path(dest) / key,
+            config=load_config(samples / config),
+            strict=True,
+            include_quotes=True,
+            album=album,
+        )
+    return stats
+
+
+def edition_command(args):
+    if args.action == "showcase":
+        return showcase(args.output, args.mode, args.album)
+    tx = load(args.file, fmt=args.format)
+    if args.action == "prepare":
+        return prepare(
+            tx,
+            args.output,
+            mode=args.mode,
+            since=args.since,
+            until=args.until,
+            clusters=args.clusters,
+            model_dir=args.model_dir,
+        )
+    if args.action == "read":
+        since, until = reading_scope(tx, args)
+        return passages(
+            tx,
+            since=since,
+            until=until,
+            after=args.after,
+            limit=args.limit,
+            person=args.person,
+            show_text=args.show_text,
+        )
+    if args.action == "verify":
+        book = resolve(tx, load_config(args.config))
+        result = coverage(tx, book, strict=args.strict)
+        if args.show_text:
+            result["review"] = list(proofread(tx, book))
+        return result
+    if args.mode and args.config:
+        raise InputError("请在书稿中指定 mode，使用 --config 时无需添加 --mode。")
+    config = load_config(args.config) if args.config else edition_draft(tx, mode=args.mode)
+    return compose(
+        tx,
+        args.output,
+        config=config,
+        strict=args.strict,
+        album=args.album,
+        include_quotes=args.include_quotes,
+    )
+
+
+def reading_scope(tx, args):
+    if args.config is None:
+        return args.since, args.until
+    if args.since or args.until:
+        raise InputError("使用书稿时请在书稿中设置日期范围。")
+    book = resolve(tx, load_config(args.config))
+    return book.since, book.until

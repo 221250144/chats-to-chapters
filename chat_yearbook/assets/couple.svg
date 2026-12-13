@@ -1,0 +1,38 @@
+<svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="落日、双帆和远处的岸">
+<defs>
+  <clipPath id="bay"><path d="M43 363V203A225 183 0 0 1 493 203V363Z"/></clipPath>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5ddc5"/><stop offset="1" stop-color="#fff3da"/></linearGradient>
+  <pattern id="tide" width="56" height="14" patternUnits="userSpaceOnUse"><path d="M0 2h31m-13 6h34" stroke="#fff7db" stroke-width="1.3" opacity=".48"/></pattern>
+</defs>
+<g clip-path="url(#bay)">
+  <path fill="url(#sky)" d="M0 0h560v390H0z"/>
+  <circle cx="334" cy="151" r="79" fill="#e37e66"/>
+  <path d="M40 135h171m-54-8h105m111 30h111m-90 8h77" fill="none" stroke="#fff6df" stroke-width="3"/>
+  <path d="M27 142q39-12 110 29l65 31q74 16 96 38H30" fill="#d88d7f"/>
+  <path d="M520 128q-72 25-114 61q-39 17-76 22l-68 25h278" fill="#ac7180"/>
+  <path d="M0 202q80-1 130 15t106 7l102 12 222-37v190H0z" fill="#e8a58c"/>
+  <path d="M0 210q94 10 165 44t174 16q81-14 182 4v100H0" fill="#96b8b5"/>
+  <path d="M0 323q130-39 280-21t260-7v80H0" fill="#579198"/>
+  <path d="M0 237h560v154H0z" fill="url(#tide)"/>
+  <path d="M289 229h88m-73 8h69m-61 7h44m-62 7h78m-47 7h24m-11 6h27m-60 7h33" fill="none" stroke="#fff0bf" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#315761"><path d="M409 215q50-32 111-39v46h-156Z"/><path d="M436 196l5-36 5 36zM443 196l6-42 7 42zM457 196l6-35 6 35z"/></g>
+  <path d="M120 287h114l-22 14h-73Z" fill="#3d4548"/>
+  <path d="M185 164v123m-18 0-21-28" fill="none" stroke="#5b3934" stroke-width="2"/>
+  <path d="M181 174q-5 45-54 102l54-2Z" fill="#fff5de"/>
+  <path d="M189 198q33 37 38 76h-38Z" fill="#bf5151"/>
+  <path d="M242 321h102l-17 11h-67Z" fill="#293f4c"/>
+  <path d="M285 216v105" stroke="#4d3b3b" stroke-width="2"/>
+  <path d="M281 231q-9 48-34 80h34Z" fill="#f8c163"/>
+  <path d="M289 227q34 29 47 85h-47Z" fill="#fff7df"/>
+  <path d="M126 306h97m50 33h67m-160-25h33m28 33h25" stroke="#fee6d2" fill="none" stroke-width="2"/>
+  <path d="M0 364q22-49 146-19t161 19H0m359 0q89-48 167-51v58H359" fill="#324d57"/>
+</g>
+<g fill="none" stroke="#523e3b" stroke-width="2" stroke-linecap="round">
+  <path d="M142 99q13-5 23 6q3-14 19-17m8 24q8-4 16 4q6-10 14-11M92 52q12-1 17 8q6-12 19-12"/>
+  <path d="M33 363V199A235 189 0 0 1 503 199V363" opacity=".26" stroke-width="1"/>
+</g>
+<g fill="none" stroke="#914b51" stroke-width="2"><path d="M411 91q58 32 120 4m-107 5q50 29 103 5m-114 1q55 38 108 10" opacity=".55"/>
+<circle cx="464" cy="80" r="45"/><circle cx="464" cy="80" r="38"/>
+<path d="M438 78q13-3 26 14 16-20 27-17m-40-9 13 9 12-10"/></g>
+<path d="M14 363h508M71 372h172m44 0h179" stroke="#7c4f44" fill="none" opacity=".48"/>
+</svg>

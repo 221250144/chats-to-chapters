@@ -3,9 +3,9 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "chat-yearbook"
-version = "0.1.0"
-description = "Reproducible, offline conversation analysis with source-checked excerpts"
+name = "chats-to-chapters"
+version = "0.2.0"
+description = "Chats to Chapters — a conversation analysis toolkit for illustrated, evidence-backed keepsakes"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -13,9 +13,14 @@ license-files = ["LICENSE"]
 dependencies = []
 
 [project.optional-dependencies]
+album = ["playwright>=1.49,<2","Pillow>=10","pypdf>=4","reportlab>=4.1"]
 semantic = ["numpy>=1.24", "onnxruntime>=1.16", "tokenizers>=0.15"]
 
+[project.urls]
+Repository = "https://github.com/221250144/chats-to-chapters"
+
 [project.scripts]
+chats-to-chapters = "chat_yearbook.cli:main"
 chat-yearbook = "chat_yearbook.cli:main"
 
 [tool.setuptools]
@@ -30,4 +35,10 @@ target-version = "py39"
 select = ["E4", "E7", "E9", "F", "I", "B"]
 
 [tool.setuptools.package-data]
-chat_yearbook = ["samples/duo.jsonl","samples/group.jsonl","samples/duo.json","samples/group.json"]
+chat_yearbook = [
+    "samples/duo.jsonl", "samples/group.jsonl", "samples/friendship.jsonl",
+    "samples/duo.json", "samples/group.json", "samples/friendship.json",
+    "samples/couple.book.json", "samples/group.book.json",
+    "assets/couple.svg", "assets/friendship.svg", "assets/group.svg",
+    "assets/book.css", "assets/album.css", "assets/book.js",
+]

@@ -1,0 +1,22 @@
+* {box-sizing:border-box}
+html,body {margin:0;width:900px;color:#2a3236;font:20px/1.6 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+body {--paper:#fffbf3;--accent:#9e454b;--rule:#d9c8b4;--ink:#362828}
+body.friendship {--paper:#f9f9ed;--accent:#306856;--ink:#183b39;--rule:#c8d5c5}
+body.group {--paper:#fff9ed;--accent:#9c4b17;--ink:#372e22;--rule:#dfccb0}
+section {width:900px;height:1200px;position:relative;overflow:hidden;background:var(--paper);padding:48px 56px;color:var(--ink)}
+header,footer,.measure {display:flex;justify-content:space-between;align-items:center}
+header {height:60px;color:var(--accent);border-top:2px solid var(--accent);border-bottom:1px solid var(--rule);font-size:15px;letter-spacing:3px}
+header b {font:italic 24px Georgia,serif;letter-spacing:1px}
+h1 {position:relative;z-index:1;font:bold 51px/1.22 "Songti SC","Noto Serif CJK SC",SimSun,serif;margin:50px 0 24px;letter-spacing:2px;max-width:610px}
+.art {width:176px;position:absolute;top:130px;right:48px}
+.art svg {width:100%;height:auto}
+.value {font:normal 64px/1.2 Baskerville,Georgia,"Songti SC","Noto Serif CJK SC",serif;color:var(--accent);letter-spacing:-.5px}
+.body {margin:23px 0 14px;font-size:22px;line-height:1.6;letter-spacing:.02em}
+.chart {height:480px;position:absolute;top:440px;left:44px;width:812px;display:grid;place-items:center}
+.chart svg {width:100%;height:100%;max-height:472px}
+.chart svg>rect:first-of-type {fill:var(--paper)}
+.chart svg text {font-weight:500}
+.measure {position:absolute;bottom:132px;left:56px;right:56px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 0;gap:20px;justify-content:flex-start;color:#4e5252;font-size:20px;line-height:1.6}
+.measure b {font-size:16px;letter-spacing:2px;color:var(--accent);flex-shrink:0}
+footer {position:absolute;bottom:57px;left:56px;right:56px;font:19px/1.4 Georgia,"Songti SC",serif}
+footer span {font:15px/1.5 system-ui,sans-serif;color:#625f55}

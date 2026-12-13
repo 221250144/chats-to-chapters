@@ -1,0 +1,47 @@
+<svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="穿过山谷的列车，近处的站牌和两棵松树">
+<defs>
+  <clipPath id="window"><rect x="46" y="32" width="459" height="307" rx="100"/></clipPath>
+  <pattern id="rows" width="35" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><path d="M0 4h35" stroke="#d4e4b1" stroke-width="2" opacity=".45"/></pattern>
+  <g id="coach">
+    <rect x="0" y="0" width="96" height="36" rx="5" fill="#fff1ce"/>
+    <path d="M0 24h96v12H0zM0 3h96v4H0z" fill="#cc6841"/>
+    <path d="M9 11h15v9H9zm22 0h15v9H31zm22 0h15v9H53zm23-1h11v22H76z" fill="#274d53"/>
+    <g fill="#233b3b"><circle cx="16" cy="36" r="5"/><circle cx="80" cy="36" r="5"/></g>
+  </g>
+</defs>
+<g clip-path="url(#window)">
+  <path fill="#c2dedc" d="M0 0h560v380H0z"/>
+  <circle cx="189" cy="117" r="57" fill="#fff3bc"/>
+  <g fill="#fffbea">
+    <path d="M291 89q18-15 38-9 23-33 41-6 31-11 49 15z"/>
+    <path d="M46 127q44-26 69-18 18-24 39 3 25-4 43 15z"/>
+    <path d="M269 114h117v3H269zm40 8h42v2h-42z"/>
+  </g>
+  <path d="M-5 205 78 150 172 190 256 139 327 171 421 140 543 172V288H-5" fill="#8ab5a9"/>
+  <path d="M0 149q117 5 218 72 76 10 139-28t191-60v125H0z" fill="#518a77"/>
+  <path d="m0 205 164-4 133 44 79-33 163-32v154H0" fill="#a1b968"/>
+  <path d="M15 248q138-39 238 20l327-76v173H15" fill="#e4bd68"/>
+  <path d="M15 248q138-39 238 20l327-76v173H15" fill="url(#rows)"/>
+  <g transform="translate(63 176) rotate(1.8)">
+    <use href="#coach"/><use href="#coach" x="99"/><use href="#coach" x="198"/><use href="#coach" x="297"/>
+    <path d="M395 0q19 6 25 36h-25z" fill="#dc7446"/>
+    <path d="M395 8q11 6 16 14h-16z" fill="#29494d"/>
+    <path d="M-38 42h530" stroke="#293e40" stroke-width="4"/>
+    <path d="M-38 48h530" stroke="#fff6d9" stroke-width="4"/>
+    <path d="M-38 51h530" stroke="#435951" stroke-width="6" stroke-dasharray="8 4"/>
+  </g>
+  <path d="M0 293q110-47 214 1t288-16l44 81H0" fill="#5d886b"/>
+  <path d="M0 344q124-82 237-17t283-56v98H0" fill="#305e52"/>
+  <path d="M320 351q-40-42 40-62t18-54q93 28 5 66-33 20 10 50" fill="#f7e6b8"/>
+</g>
+<rect x="36" y="22" width="479" height="327" rx="110" stroke="#38645d" opacity=".6" fill="none"/>
+<g fill="#264d47">
+  <path d="M65 366v-59H27l30-54H39l29-69 32 69H82l30 54H72v59z"/>
+  <path d="M120 365v-39H90l23-40h-12l23-56 24 56h-10l19 40h-30v39z"/>
+</g>
+<path d="M460 359v-96M430 360h60" stroke="#4d483a" stroke-width="5"/>
+<rect x="411" y="236" width="99" height="39" rx="6" fill="#faf1d6" stroke="#294d46" stroke-width="3"/>
+<path d="M433 255h54m-11-10 12 10-12 10" fill="none" stroke="#bb582f" stroke-width="3"/>
+<path d="M21 366h503m-389 8h282" opacity=".6" stroke="#37695e"/>
+<g fill="none" stroke="#355449" stroke-width="2"><path d="M236 81q9 0 15 9q3-10 13-12m-8 22q8-1 13 6 1-6 12-9"/></g>
+</svg>

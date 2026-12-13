@@ -1,0 +1,312 @@
+"""Build a portable interactive reading copy. Every external input is treated as text."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import re
+import tempfile
+from collections import defaultdict
+from html import escape as esc
+from pathlib import Path
+
+from .analysis import _aggregate, analyze
+from .figures import figures
+from .insights import captions
+from .manuscript import LABELS, coverage, resolve
+from .model import InputError, Transcript
+from .report import _md, _publish
+
+ASSETS = Path(__file__).with_name("assets")
+STYLES = {
+    "couple": ("两个人的日历", "相处的日子", "两个人的来信", "TWO IN THE TIDE"),
+    "friendship": ("同行手记", "一路聊过的事", "同行的人", "ALONG THE LINE"),
+    "group": ("围桌小记", "那几年的热闹", "围坐的人", "AROUND THE TABLE"),
+}
+
+
+def asset(name):
+    return (ASSETS / name).read_text(encoding="utf-8").strip()
+
+
+def _rich(text):
+    return esc(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", "�", text))
+
+
+def _option(value, label):
+    return f'<option value="{esc(value)}">{esc(label)}</option>'
+
+
+def _cover(book, stats):
+    names = book.notes.aliases
+    people = list(stats["people"])
+    label, _, _, en = STYLES[book.mode]
+    author = (
+        "　×　".join(names[k] for k in people[:2])
+        if book.mode != "group"
+        else f"{len(people):,} 位发言人"
+    )
+    dates = stats["period"]
+    subtitle = f"<p>{esc(book.subtitle)}</p>" if book.subtitle else ""
+    icon = asset(book.mode + ".svg")
+    return f"""<header class="cover">
+    <div class="cover-type"><div class="kicker"><b>{label}</b>　/　{en}</div>
+    <h1>{esc(book.notes.title)}</h1>{subtitle}
+    <div class="authors">{esc(author)}</div>
+    <time>{dates["start"][:10].replace("-", ".")}　—　{dates["end"][:10].replace("-", ".")}</time></div>
+    <div class="art">{icon}</div></header>"""
+
+
+def _stats(s):
+    fields = (
+        ("messages", "条文字"),
+        ("days", "个有记录的日子"),
+        ("longest_streak", "天连续有话"),
+        ("quotes", "次跨人引用"),
+    )
+    return (
+        '<dl class="numbers">'
+        + "".join(f"<div><dt>{label}</dt><dd>{s[key]:,}</dd></div>" for key, label in fields)
+        + "</dl>"
+    )
+
+
+def _piece(tx, book, piece, i, include_quotes):
+    messages = tx.messages
+    names = book.notes.aliases
+    evidence = [messages[n - 1] for n in piece.lines]
+    people = piece.people or tuple(dict.fromkeys(m.who for m in evidence))
+    years = list(dict.fromkeys(m.day[:4] for m in evidence))
+    first, last = evidence[0].day, evidence[-1].day
+    span = first if first == last else f"{first} — {last}"
+    date = span.replace("-", ".")
+    role = " · ".join(esc(names[p]) for p in piece.people)
+    meta = LABELS[piece.kind] + ("　/　" + role if role else "")
+    html = [
+        f"""<article class="story" id="story-{i}" data-kind="{piece.kind}"
+        data-years="{" ".join(years)}" data-people="{" ".join(people)}">
+        <aside><span class="order">{i:02d}</span><b>{meta}</b><time>{date}</time></aside>
+        <section><h3>{esc(piece.title)}</h3><p>{esc(piece.body)}</p>"""
+    ]
+    md = ["## " + _md(piece.title), date, _md(piece.body)]
+    if include_quotes and piece.quotes:
+        last_day = None
+        html.append('<div class="excerpt">')
+        for n in piece.quotes:
+            m = messages[n - 1]
+            if last_day != m.day:
+                html.append(f'<div class="stamp">{m.day.replace("-", ".")}</div>')
+                last_day = m.day
+            label = names[m.who]
+            clock = m.at.strftime("%H:%M")
+            color = (int(m.who[1:]) - 1) % 6
+            html.append(
+                f'<blockquote><div><b class="c{color}">{esc(label)}</b><time>{clock}</time></div><p>{_rich(m.text)}</p></blockquote>'
+            )
+            md.append(
+                f"> **{_md(label)} · {m.day} {clock}**  \n> "
+                + "  \n> ".join(_md(line) for line in m.text.splitlines())
+            )
+        html.append("</div>")
+    html.append("</section></article>")
+    return "".join(html), "\n\n".join(md)
+
+
+def _shelf(tx, book, stats, include_quotes):
+    if not book.pieces:
+        return "", []
+    articles, markdown = zip(
+        *[_piece(tx, book, p, i, include_quotes) for i, p in enumerate(book.pieces, 1)]
+    )
+    filters = []
+    kinds = {p.kind for p in book.pieces}
+    if len(kinds) > 1:
+        for key, label in (("", "全部"), *LABELS.items()):
+            if key and key not in kinds:
+                continue
+            filters.append(
+                f'<button type="button" data-genre="{key}" aria-pressed="{"false" if key else "true"}">{label}</button>'
+            )
+    names = book.notes.aliases
+    if book.mode == "group":
+        people = "".join(_option(k, names[k]) for k in stats["people"])
+        filters.append(
+            f'<label>人物<select id="who">{_option("", "所有人")}{people}</select></label>'
+        )
+        filters.append(f'<label>与<select id="also">{_option("", "不限")}{people}</select></label>')
+    return (
+        f"""<section id="stories" class="chapter"><div class="heading"><div>
+        <div class="kicker">01　/　CHAPTERS</div><h2>{STYLES[book.mode][1]}</h2></div>
+        <span id="count" aria-live="polite">{len(articles)} 篇</span></div>
+        <div class="controls filters">{"".join(filters)}</div>
+        <p id="empty" hidden>这个选择下还没有收录故事。<button id="clear">查看全部</button></p>
+        {"".join(articles)}</section>""",
+        list(markdown),
+    )
+
+
+def _portraits(stats, book):
+    names = book.notes.aliases
+
+    def person(p, info):
+        if book.pieces and book.mode == "group":
+            label = f'<button type="button" data-person="{p}">{esc(names[p])} ↗</button>'
+        else:
+            label = esc(names[p])
+        return f"""<div class="person"><h4>{label}</h4>
+        <strong>{info["messages"]:,}<small> 条</small></strong><p>{info["days"]:,} 天发言 · 开场 {info["starts"]:,} 次</p>
+        <p>引用他人 {info["quotes_sent"]:,} 次 · 被引 {info["quotes_received"]:,} 次</p></div>"""
+
+    ranked = sorted(stats["people"].items(), key=lambda e: -e[1]["messages"])
+    cards = "".join(person(p, v) for p, v in ranked[:12])
+    sub = f"发言量前 12 位，共 {len(ranked)} 人" if len(ranked) > 12 else ""
+    return f"""<section class="chapter"><div class="heading"><div>
+        <div class="kicker">02　/　PEOPLE</div><h2>{STYLES[book.mode][2]}</h2></div><span>{sub}</span></div>
+        <div class="people">{cards}</div></section>"""
+
+
+def _months(stats, peak):
+    values = stats["months"]
+
+    rows = []
+    for year in stats["years"]:
+        bars = []
+        for m in range(1, 13):
+            key = f"{year}-{m:02d}"
+            n = values.get(key, {}).get("messages", 0)
+            label = f"{year} 年 {m} 月 · {n:,} 条"
+            bars.append(
+                f'<span title="{label}" aria-label="{label}" style="--h:{100 * n / peak:.3f}%"><i></i></span>'
+            )
+        rows.append(f'<div class="mini"><b>{year}</b>{"".join(bars)}</div>')
+    return "".join(rows)
+
+
+def _compare(stats, scopes):
+    if len(stats["years"]) < 2:
+        return ""
+    years = list(stats["years"])
+    peak = max(v["messages"] for v in stats["months"].values())
+    panels = []
+    for side, init in (("a", years[0]), ("b", years[-1])):
+        choices = "".join(
+            _option(y, y + " 年").replace(
+                "<option ", "<option selected " if y == init else "<option "
+            )
+            for y in years
+        )
+        options = []
+        for y in years:
+            block = scopes[y]
+            s = block["summary"]
+            options.append(f"""<div data-compare-year="{y}"{"" if y == init else " hidden"}>{_months(block, peak)}
+                <p><strong>{s["messages"]:,}</strong> 条文字 · {s["days"]:,} 天 · 开场 {s["sessions"]:,} 次</p></div>""")
+        panels.append(
+            f'<div class="comparison"><select aria-label="对比年份 {side.upper()}">{choices}</select>{"".join(options)}</div>'
+        )
+    return f"""<section id="compare" class="chapter"><div class="heading"><div>
+        <div class="kicker">03　/　YEAR BY YEAR</div><h2>换一年看看</h2></div>
+        <span>一月至十二月 · 共用同一刻度</span></div><div class="comparisons">{"".join(panels)}</div></section>"""
+
+
+def _panels(scopes, book, charts):
+    names = book.notes.aliases
+    panels = defaultdict(list)
+    for year, stats in scopes.items():
+        plotset = charts if year == "all" else figures(stats, names)
+        desc = captions(stats, names)
+        hide = "" if year == "all" else " hidden"
+        panels["numbers"].append(f'<div data-view="{year}"{hide}>{_stats(stats["summary"])}</div>')
+        panels["people"].append(f'<div data-view="{year}"{hide}>{_portraits(stats, book)}</div>')
+        for i, ((title, metric, body), (_name, svg)) in enumerate(zip(desc, plotset.items()), 1):
+            panels[i].append(f"""<div data-view="{year}"{hide}>
+            <div class="caption"><h3>{esc(title)}</h3><strong>{esc(metric)}</strong></div>
+            <p>{esc(body)}</p><div class="plot" tabindex="0" aria-label="{esc(title)}">{svg}</div>
+            </div>""")
+    pages = []
+    for i in range(1, 10):
+        pages.append(f'<figure id="fig-{i}">{"".join(panels[i])}</figure>')
+    nav = "".join(f'<a href="#fig-{i}">{i:02d}</a>' for i in range(1, 10))
+    album = f"""<section id="figures" class="chapter"><div class="heading"><div>
+    <div class="kicker">04　/　IN NINE PLATES</div><h2>九张图里的日常</h2></div>
+    <nav class="plates" aria-label="图表目录">{nav}</nav></div>{"".join(pages)}</section>"""
+    return "".join(panels["numbers"]), "".join(panels["people"]), album
+
+
+def _scopes(tx, book, data):
+    scopes = {"all": data}
+    if len(data["years"]) > 1:
+        # Build each year once, using only messages already in the selected range.
+        selected = tx.select(book.since, book.until)
+        ranges = defaultdict(list)
+        for msg in selected:
+            ranges[msg.day[:4]].append(msg)
+        for y, group in ranges.items():
+            scopes[y] = _aggregate(tx, group, book.notes.terms)
+    return scopes
+
+
+def _reader(tx, book, stats, charts, include_quotes):
+    title = esc(book.notes.title)
+    css = asset("book.css")
+    js = asset("book.js")
+    sha = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
+    scopes = _scopes(tx, book, stats)
+    numbers, people, album = _panels(scopes, book, charts)
+    shelf, chapters = _shelf(tx, book, stats, include_quotes)
+    compare = _compare(stats, scopes)
+    options = _option("all", "全部年份") + "".join(_option(y, y + " 年") for y in list(scopes)[1:])
+    select = (
+        f'<select id="year" aria-label="所读年份">{options}</select>' if len(scopes) > 1 else ""
+    )
+    story_link = '<a href="#stories">故事</a>' if shelf else ""
+    compare_link = '<a href="#compare">对照</a>' if compare else ""
+    html = f"""<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{sha}'; base-uri 'none'; form-action 'none'">
+<title>{title} · 聊以成书</title><style>{css}</style></head>
+<body class="{book.mode}" id="top">
+<div class="bar"><nav class="wrap" aria-label="章节"><a class="brand" href="#top">聊以成书</a>
+{story_link}<a href="#people">人物</a>{compare_link}<a href="#figures">九图</a>{select}</nav></div>
+<main class="wrap">{_cover(book, stats)}{numbers}{shelf}<div id="people">{people}</div>{compare}{album}
+<footer><a href="#top">回到开头 ↑</a><span>CHATS TO CHAPTERS　/　聊以成书</span></footer>
+</main><script>{js}</script></body></html>
+"""
+    md = ["# " + _md(book.notes.title), _md(book.subtitle), *chapters, "## 九张图里的日常"]
+    for (key, _), (caption, _, body) in zip(charts.items(), captions(stats, book.notes.aliases)):
+        md.extend(["### " + caption, _md(body), f"![{caption}](figures/{key}.svg)"])
+    return html, "\n\n".join(v for v in md if v) + "\n"
+
+
+def compose(tx: Transcript, output, *, config, include_quotes=False, album=False, strict=False):
+    """Make an independent publication directory. Never persist the source or private notes."""
+    book = resolve(tx, config)
+    review = coverage(tx, book, strict=strict)
+    if include_quotes and not review["selected_quotes"]:
+        raise InputError("书稿没有授权摘入的原句，请先选定 quotes 或去掉 --include-quotes。")
+    stats = analyze(tx, since=book.since, until=book.until, terms=book.notes.terms)
+    charts = figures(stats, book.notes.aliases)
+    html, md = _reader(tx, book, stats, charts, include_quotes)
+    dest = Path(output)
+    dest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        staging = Path(tmp) / "edition"
+        staging.mkdir(mode=0o700)
+        (staging / "figures").mkdir()
+        for name, svg in charts.items():
+            (staging / "figures" / f"{name}.svg").write_bytes(svg.encode())
+        (staging / "index.html").write_bytes(html.encode())
+        (staging / "report.md").write_bytes(md.encode())
+        if album:
+            from .album import render_album
+
+            render_album(staging, book, stats, charts)
+        _publish(staging, dest)
+    return {
+        **review,
+        "messages": stats["summary"]["messages"],
+        "album": album,
+        "included_quotes": review["selected_quotes"] if include_quotes else 0,
+    }

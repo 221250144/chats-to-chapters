@@ -1,0 +1,48 @@
+<svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="围坐一桌的茶杯、笔记本和橘子">
+<defs>
+ <pattern id="cloth" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+  <rect width="32" height="32" fill="#f8dba8"/>
+  <path d="M0 7h32M7 0v32" stroke="#c37d47" stroke-width="7" opacity=".16"/>
+  <path d="M0 13h32M13 0v32" stroke="#fff6cf" stroke-width="1.5"/>
+ </pattern>
+ <g id="tea">
+  <ellipse rx="33" ry="31" cx="3" cy="6" opacity=".18" fill="#935331"/>
+  <circle r="32" fill="#fff6e1" stroke="#c97945" stroke-width="1.5"/>
+  <rect x="13" y="-6" width="16" height="13" rx="5" stroke="#456961" fill="#fff7e2" stroke-width="3"/>
+  <circle r="21" fill="#fff7e3" stroke="#456961" stroke-width="3"/>
+  <circle r="15" fill="#a3542e"/>
+  <path d="M-9-3q2-8 12-7" stroke="#fed595" stroke-width="2" fill="none"/>
+ </g>
+ <g id="seat">
+   <rect x="-45" y="-24" width="90" height="59" rx="19" fill="#69897b"/>
+   <path d="M-43-8q38-17 86 0" stroke="#325450" fill="none" stroke-width="10" stroke-linecap="round"/>
+ </g>
+</defs>
+<use href="#seat" transform="translate(169 55) rotate(-22)"/>
+<use href="#seat" transform="translate(373 55) rotate(25)"/>
+<use href="#seat" transform="translate(498 203) rotate(90)"/>
+<use href="#seat" transform="translate(371 343) rotate(152)"/>
+<use href="#seat" transform="translate(173 343) rotate(203)"/>
+<use href="#seat" transform="translate(49 197) rotate(-90)"/>
+<ellipse cx="276" cy="211" rx="217" ry="154" fill="#844a33"/>
+<ellipse cx="273" cy="199" rx="217" ry="154" fill="#bc7540"/>
+<ellipse cx="273" cy="199" rx="204" ry="142" fill="url(#cloth)"/>
+<ellipse cx="273" cy="199" rx="193" ry="133" stroke="#ad6439" stroke-dasharray="5 6" stroke-width="1.5" fill="none"/>
+<use href="#tea" transform="translate(118 182) rotate(154)"/>
+<use href="#tea" transform="translate(205 110) rotate(-86)"/>
+<use href="#tea" transform="translate(349 116) rotate(41)"/>
+<use href="#tea" transform="translate(423 208) rotate(4)"/>
+<use href="#tea" transform="translate(178 264) rotate(110)"/>
+<use href="#tea" transform="translate(315 285) rotate(53)"/>
+<g transform="translate(207 160) rotate(-12)">
+ <path fill="#345551" d="M0 1q37-10 63 6 33-7 61 2v89q-28-10-62-6Q22 81 0 89z"/>
+ <path fill="#fffbdf" d="M4-4q29-8 59 6v85Q29 71 4 81zM64 2q28-8 56 1v86q-26-11-56-3z"/>
+ <path d="M64 2v84M14 25h37m-37 8h33m-33 8h36m-36 8h18m40-24h37m-37 8h35m-35 8h32m-32 8h16" stroke="#ba9d76" stroke-width="2"/>
+ <path d="M81-2h8v24l-4-5-4 5z" fill="#bf5a3f"/>
+ <path d="m81 68 52-24" stroke="#bd5435" stroke-width="5" stroke-linecap="round"/>
+ <path d="m80 66-6 6 9-2z" fill="#384441"/>
+</g>
+<circle cx="371" cy="246" r="18" fill="#e7822d"/><circle cx="350" cy="225" r="15" fill="#f3ab33"/>
+<path d="M368 239q-1-19 18-16-2 12-18 16m-16-17q-3-18 11-16 3 11-11 16" fill="#48715a"/>
+<g fill="none" stroke="#bb643a" stroke-width="2.8" stroke-linecap="round"><path d="M60 93 43 78m29 0-4-16m-18 45-16-3M467 305l18 11m-9-24 18 3m-37 21 9 18"/></g>
+</svg>

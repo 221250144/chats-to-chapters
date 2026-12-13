@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .adapters import FORMATS, load
+from .commands import add_commands, edition_command, reading_scope
 from .model import InputError
 from .notes import draft, load_config
 from .report import export
@@ -16,7 +17,7 @@ from .scenes import find_scenes
 
 def _parser():
     parser = argparse.ArgumentParser(
-        prog="chat-yearbook", description="从单个会话复算统计、检索片段、生成静态年鉴。"
+        prog="chats-to-chapters", description="从单个会话复算统计、检索片段、生成静态年鉴。"
     )
     commands = parser.add_subparsers(dest="action", required=True)
     demo = commands.add_parser("demo", help="使用随包提供的两组虚构数据复现结果")
@@ -34,6 +35,7 @@ def _parser():
     scenes = commands.add_parser(
         "scenes", parents=[source, dates], help="按话题、编号或引用定位片段"
     )
+    scenes.add_argument("--config", type=Path, help="使用书稿绑定的来源和日期范围")
     modes = scenes.add_mutually_exclusive_group()
     modes.add_argument("--query", default="", help="输入检索词或一段描述")
     modes.add_argument("--similar", type=int, metavar="N", help="找与第 N 条所在片段相似的其他片段")
@@ -58,6 +60,7 @@ def _parser():
     analyze.add_argument(
         "--include-quotes", action="store_true", help="在两份报告中写入配置明确选中的原句"
     )
+    add_commands(commands, source, dates)
     return parser
 
 
@@ -74,6 +77,8 @@ def _demo(root):
 
 
 def _run(args):
+    if args.action in ("prepare", "verify", "read", "build", "showcase"):
+        return edition_command(args)
     if args.action == "demo":
         return _demo(args.output)
     tx = load(args.file, fmt=args.format)
@@ -112,6 +117,7 @@ def _run(args):
             until=args.until,
             include_quotes=args.include_quotes,
         )["summary"]
+    since, until = reading_scope(tx, args)
     matches = find_scenes(
         tx,
         query=args.query,
@@ -119,8 +125,8 @@ def _run(args):
         at=args.at,
         pair=args.pair,
         quoted=args.quoted,
-        since=args.since,
-        until=args.until,
+        since=since,
+        until=until,
         one_per_year=args.one_per_year,
         limit=args.limit,
         model_dir=args.model_dir,

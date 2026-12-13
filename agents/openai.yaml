@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chats to Chapters · 聊以成书"
+  short_description: "从私聊或群聊中找回跨年故事，制作有原句依据的互动纪念册、九图与 PDF"
+  default_prompt: "请使用 $chats-to-chapters 分析我提供的聊天导出，制作一本带跨年故事的互动纪念册和九页图册。"

@@ -71,8 +71,12 @@ def analyze(
     transcript: Transcript, *, since: str = "", until: str = "", terms: Iterable[str] = ()
 ) -> dict:
     """Aggregate exactly one transcript. Date filters are inclusive in its timezone."""
+    return _aggregate(transcript, transcript.select(since, until), terms)
+
+
+def _aggregate(transcript, messages, terms):
+    """Compute a contiguous, non-empty slice without copying the surrounding source."""
     patterns = _terms(terms)
-    messages = transcript.select(since, until)
     days = {}
     months = defaultdict(_bucket)
     years = defaultdict(_bucket)
