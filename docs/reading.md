@@ -5,16 +5,16 @@
 ## 一次试写
 
 ```sh
-python3 -m chat_yearbook inspect chat_yearbook/samples/duo.jsonl
-python3 -m chat_yearbook scenes chat_yearbook/samples/duo.jsonl --query 相机 --one-per-year --show-text
-python3 -m chat_yearbook scenes chat_yearbook/samples/duo.jsonl --similar 22 --limit 3
-python3 -m chat_yearbook scenes chat_yearbook/samples/duo.jsonl --at 39 --show-text
-python3 -m chat_yearbook init chat_yearbook/samples/duo.jsonl -o out/draft.json
+python3 scripts/chapters.py inspect chat_yearbook/samples/duo.jsonl
+python3 scripts/chapters.py scenes chat_yearbook/samples/duo.jsonl --query 相机 --one-per-year --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/duo.jsonl --similar 22 --limit 3
+python3 scripts/chapters.py scenes chat_yearbook/samples/duo.jsonl --at 39 --show-text
+python3 scripts/chapters.py prepare chat_yearbook/samples/duo.jsonl --mode couple -o out/camera
 ```
 
 第三条命令将第 22 条所在段落作为搜索样本，排除这段本身。第 39 条是“记得给它充电”。只读这句可能会以为是临行提醒。把它与第 22 条相机没电和第 23 条“这次也得靠记了”放在一起，就能发现这句提醒也照应了上次的经历。
 
-编辑 `out/draft.json`，保留原有的 `source_sha256`，把以下字段合并到同一层。可直接对照 [duo.json](../chat_yearbook/samples/duo.json)。
+编辑 `out/camera/book.json`，保留 `source_sha256`、`mode` 和日期范围，用以下内容替换同名字段。完整示例见[《等下一班船》书稿](../chat_yearbook/samples/couple.book.json)。
 
 ```json
 {
@@ -25,18 +25,21 @@ python3 -m chat_yearbook init chat_yearbook/samples/duo.jsonl -o out/draft.json
     {
       "title": "出发前多了一句提醒",
       "body": "第一年风筝想放下相机看看风景，第二年相机没电。第三年风筝说要带相机，小雨先想到了充电。",
-      "lines": [8,9,10,22,23,38,39]
+      "kind": "change",
+      "lines": [8,9,10,22,23,38,39],
+      "quotes": [8,9,10,22,23,38,39]
     }
   ]
 }
 ```
 
 ```sh
-python3 -m chat_yearbook analyze chat_yearbook/samples/duo.jsonl --config out/draft.json -o out/notes
-python3 -m chat_yearbook analyze chat_yearbook/samples/duo.jsonl --config out/draft.json --include-quotes -o out/excerpts
+python3 scripts/chapters.py verify chat_yearbook/samples/duo.jsonl --config out/camera/book.json --strict
+python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config out/camera/book.json --strict -o out/notes
+python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config out/camera/book.json --strict --include-quotes -o out/excerpts
 ```
 
-第一份结果保留解读和编号。第二份在两种报告中额外插入七条原话。`body` 是人工填写的文字，里面如果有原话、姓名、时间或地点，会直接显示。程序核对的是编号和输入绑定，不会替人审核文字论断或删改隐私。
+对比 `out/notes/index.html` 和 `out/excerpts/index.html`。两本都有相机的故事，第二本还在网页和 Markdown 中展示选定的七条原话。`body` 是人工填写的文字，里面如果有原话、姓名、时间或地点，会直接显示。程序核对的是编号和输入绑定，不会替人审核文字论断或删改隐私。
 
 ## 怎样选材料
 
@@ -45,8 +48,8 @@ python3 -m chat_yearbook analyze chat_yearbook/samples/duo.jsonl --config out/dr
 **群聊中的分工**　按年份查看谁开启过话题、谁收到明确引用、谁实际接下了事。找两人一起出现和互相引用的片段，比较两者。把结论写成“这次谁问、谁补、后来怎样”，保留例外。发言量高不必然代表负责组织。
 
 ```sh
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --pair P2 P3 --quoted --one-per-year --show-text
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 53 --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --pair P2 P3 --quoted --one-per-year --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 53 --show-text
 ```
 
 按人筛选返回整段，可能包含第三个人。`links` 的每一对是 `[引用者的消息位置, 原句位置]`。指定 `--pair P2 P3 --quoted` 时段内必须至少有一条这两人之间的引用，也可能返回其他人的边。原句可以在更早的段落，用 `--at` 单独查找。
@@ -75,9 +78,9 @@ python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 53 --show
 
 ```sh
 python3 -m examples.discover
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 15 --show-text
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 28 --show-text
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --at 53 --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 15 --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 28 --show-text
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 53 --show-text
 ```
 
 [discover.py](../examples/discover.py) 取至少 3 条、两位发言人、20 个字母或数字字符（汉字计入）的片段，按 TF-IDF 向量做球面 K 均值聚类。先选时间最早的一段，之后每次找与现有中心最不相似的片段，最多更新 20 轮。默认分 3 组，相同向量可能合并。每组按年取最接近该组中心的一段，打印它的起止位置和该年段数。
@@ -95,7 +98,7 @@ python3 -m examples.discover ../private/chat.jsonl --clusters 6 --model-dir ../m
 
 ```sh
 python3 -m pip install '.[semantic]'
-python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --query "核对书本数量，有人漏填表格" --model-dir ../model --limit 3
+python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --query "核对书本数量，有人漏填表格" --model-dir ../model --limit 3
 ```
 
 使用 CPU，每批 16 段，按 256 个 token 截断。模型输入需要 int64 `input_ids`，可附 `attention_mask`、`token_type_ids`。第一个输出为三维时取首 token，二维时直接取句向量。做 L2 归一化后计算点积，不加前缀。仅保留正相似度。需要均值池化、检索前缀或其他签名的模型应相应修改 [semantic.py](../chat_yearbook/semantic.py)。未缓存向量，模型和中间结果不随代码分发。
@@ -103,6 +106,6 @@ python3 -m chat_yearbook scenes chat_yearbook/samples/group.jsonl --query "核�
 ## 配置校验和更新
 
 - `aliases` 的键是稳定的 P 编号，值为单行代称，不得重复。省略的参与者沿用原编号。代称只替换标签。
-- `terms` 最多 24 个，每个最多 40 字，图中显示前六个。`readings` 每篇包含 `title`、`body` 和 1 至 12 个严格递增的有效消息位置。`build` 的[互动书稿](editions.md)支持每篇最多 48 个位置和 8 个场景。跨出筛选时段的引文会被拒绝。
+- `terms` 最多 24 个，每个最多 40 字，图中显示前六个。[互动书稿](editions.md)的 `readings` 每篇包含 `title`、`body` 和 1 至 48 个严格递增的有效消息位置，可分成最多 8 个场景。跨出筛选时段的引文会被拒绝。
 - `source_sha256` 绑定排序去重后的整份文字、会话范围、作者、时间、引用与消息 ID 等字段。它不会进入报告，也不能代替身份认证或加密。即使只追加新消息也要先生成新草稿，逐条核对后再移入旧解读。
 - `--since` 和 `--until` 只会限制计算和可选引文的位置，不能替人删掉解读中提到的其他年份。请为需要分享的不同范围分别维护配置。

@@ -1,6 +1,6 @@
 # 从导出到成书
 
-同一个仓库包含 [Agent Skill](../SKILL.md) 和 `chat_yearbook` Python 包。用 Skill 时，智能体按指南取材、写作、调用脚本。也可以自己当作者，按下列步骤编辑书稿。命令在仓库根目录执行，脚本可用绝对路径从别处运行。下例只用虚构对话。
+用 [Chats to Chapters](../SKILL.md) 制作纪念册时，智能体负责取材和写作，Python 脚本负责统计、核对引文和排版。想亲自写一篇故事，可以在仓库根目录用下面的虚构对话试一次。
 
 ## 五分钟走一遍
 
@@ -50,7 +50,7 @@ python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_
 | `lines` | 从 1 开始的 `pos` 数组，递增、无重复，每篇 1 至 48 个，必须在选定日期内。 |
 | `beats` | 可选。每篇最多 8 个场景。每项为 `{"at": 22, "body": "…"}`，位置来自本篇 `lines` 且逐项递增，正文最多 400 字。场景日期取自该位置，展示的原句按场景分组。 |
 | `plate` | 可选。`{"page": 4, "caption": "…"}`。同一篇只能对应一页，每个页码全书最多用一次。1 至 9 页，短文上限 72 字。 |
-| `quotes` | 允许展示的 `lines` 子集，递增、无重复。新书稿省略或设为 `[]` 均不摘录。兼容旧版无 `mode` 的配置，省略时沿用全部 `lines`。必须显式加 `--html-quotes` 或 `--include-quotes` 才展示。 |
+| `quotes` | 允许展示的 `lines` 子集，递增、无重复。不摘录时填 `[]`。省略此字段时，含 `mode` 的书稿默认不摘录，未指定 `mode` 时默认选中全部 `lines`。只有加上 `--html-quotes` 或 `--include-quotes` 才展示原句。 |
 
 `verify` 会给出选词匹配检查 `term_audit`、无证据的月份和两人故事中的引用方向。可用 `read --highlights 2024 --spread --limit 12` 选读各月，`read --track 1` 追踪书稿里第一个词，`read --positions 8 22 --context` 取相邻片段和指定位置间的时间差。[用法与例子](../references/storytelling.md)
 
@@ -75,8 +75,8 @@ python3 scripts/chapters.py build chat_yearbook/samples/group.jsonl --config cha
 
 图册建议使用 Python 3.12。用 `python -m pip install '.[album]'` 安装出图依赖，执行 `python -m playwright install chromium`，或将 `CHAPTERS_BROWSER` 指向本机 Chromium 系浏览器可执行文件。Linux 需安装中文字体，如 `fonts-noto-cjk`。浏览器、字体版本可能影响换行或 PNG 字节。网页和 SVG 无需这些依赖。详细操作见[出图说明](../references/visualization.md)。
 
-## 升级与兼容
+## 安装与更新
 
-- 从 Git 安装 Skill 后，在该目录内执行 `git pull --ff-only` 可更新。保留自己的书稿在私有目录里。安装 wheel 只提供 Python 库和命令行，使用 Agent Skill 请安装整个仓库或解压独立 Skill 包。
-- 安装包后可运行 `chats-to-chapters` 或旧命令 `chat-yearbook`。原有 `demo`、`init`、`analyze`、`scenes` 和 `from chat_yearbook import analyze, load` 仍可用。旧版 `analyze` 产生 `metrics.json`、CSV、静态基础报告和图表。新书稿请用 `build`。
-- `showcase` 是用已经写好的三份书稿演示完整流程。`--mode` 可只选其中一册。编写新的数据适配器或指标见 [Python 示例](../examples/extension.py)。
+按[安装指南](../README.md#装进-codex)克隆仓库或解压 Skill 包。通过 Git 安装后，可在安装目录运行 `git pull --ff-only` 更新。请将私人书稿保存在安装目录之外。
+
+只使用 Python 库和命令行时，可安装 wheel，运行 `chats-to-chapters showcase -o out/books` 生成三本虚构样书。加上 `--mode group` 可单独生成群聊册。

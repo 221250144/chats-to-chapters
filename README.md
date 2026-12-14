@@ -124,5 +124,3 @@ python3 scripts/chapters.py read chat_yearbook/samples/duo.jsonl --config chat_y
 | 找跨年材料 | [本地检索与可选 ONNX 模型](docs/reading.md) · [话题分组](chat_yearbook/discovery.py) |
 | 调整书页与图册 | [交互网页](chat_yearbook/edition.py) · [版式和插画](chat_yearbook/assets) · [分场景图表](chat_yearbook/plates.py) · [图册](chat_yearbook/album.py) |
 | 验证或打包 | [贡献指南](CONTRIBUTING.md) · [Skill 打包脚本](scripts/build_skill.py) |
-
-已有 `chat-yearbook` 用户可以继续使用 `python3 -m chat_yearbook`、`demo`、`analyze` 和旧的 Python API。项目使用 [MIT 许可证](LICENSE)。

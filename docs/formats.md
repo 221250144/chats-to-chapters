@@ -13,11 +13,11 @@
 ```
 
 ```sh
-python3 -m chat_yearbook inspect ../private/chat.jsonl
-python3 -m chat_yearbook analyze ../private/chat.jsonl -o ../private/first
+python3 scripts/chapters.py inspect ../private/chat.jsonl
+python3 scripts/chapters.py build ../private/chat.jsonl -o ../private/first
 ```
 
-结果有 3 条文字、2 天、1 次跨人引用。`P2` 引用了 `P1`。也可以把相同对象写成 JSON 数组，或改用 CSV。
+打开 `../private/first/index.html`，可以看到 3 条文字、2 天、1 次跨人引用。`P2` 引用了 `P1`。也可以把相同对象写成 JSON 数组，或改用 CSV。
 
 ```csv
 id,time,sender,text,replyTo
