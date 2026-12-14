@@ -99,7 +99,7 @@ def _manual(data):
         caption, href = m.groups()
         if href.split("#")[0] in FILES or href.startswith(("https://", "#")):
             return m.group(0)
-        return f"[{caption}](https://github.com/221250144/{NAME}/blob/main/{href})"
+        return f"[{caption}](https://github.com/lunasal/{NAME}/blob/main/{href})"
 
     return re.sub(r"!?\[([^\]\n]+)\]\(([^)\n]+)\)", target, data.decode()).encode()
 

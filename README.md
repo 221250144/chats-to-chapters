@@ -32,12 +32,12 @@ Turn everyday conversations into chapters of your life.
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
-git clone https://github.com/221250144/chats-to-chapters.git "$HOME/.agents/skills/chats-to-chapters"
+git clone https://github.com/lunasal/chats-to-chapters.git "$HOME/.agents/skills/chats-to-chapters"
 ```
 
-Windows PowerShell 可以使用 `git clone https://github.com/221250144/chats-to-chapters.git "$HOME/.agents/skills/chats-to-chapters"`。打开新会话，如未发现该 Skill，重启 Codex。其他支持 [SKILL.md](SKILL.md) 的智能体可按其安装方式使用本仓库根目录。
+Windows PowerShell 可以使用 `git clone https://github.com/lunasal/chats-to-chapters.git "$HOME/.agents/skills/chats-to-chapters"`。打开新会话，如未发现该 Skill，重启 Codex。其他支持 [SKILL.md](SKILL.md) 的智能体可按其安装方式使用本仓库根目录。
 
-也可以从 [Actions](https://github.com/221250144/chats-to-chapters/actions/workflows/ci.yml) 中通过检查的 main 推送下载 `chats-to-chapters-skill.zip`，将整个文件夹解压到用户的 skills 目录。构建产物保存 30 天。
+也可以从 [Actions](https://github.com/lunasal/chats-to-chapters/actions/workflows/ci.yml) 中通过检查的 main 推送下载 `chats-to-chapters-skill.zip`，将整个文件夹解压到用户的 skills 目录。构建产物保存 30 天。
 
 还没拿到文件，可以先问导出方法。
 

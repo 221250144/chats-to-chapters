@@ -17,7 +17,7 @@ album = ["playwright>=1.49,<2","Pillow>=10","pypdf>=4","reportlab>=4.1"]
 semantic = ["numpy>=1.24", "onnxruntime>=1.16", "tokenizers>=0.15"]
 
 [project.urls]
-Repository = "https://github.com/221250144/chats-to-chapters"
+Repository = "https://github.com/lunasal/chats-to-chapters"
 
 [project.scripts]
 chats-to-chapters = "chat_yearbook.cli:main"
