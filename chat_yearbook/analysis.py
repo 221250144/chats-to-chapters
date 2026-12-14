@@ -74,9 +74,30 @@ def analyze(
     return _aggregate(transcript, transcript.select(since, until), terms)
 
 
-def _aggregate(transcript, messages, terms, exact_terms=()):
+def _matches(text, pattern, exact=False, exclude=()):
+    """Match casefolded text, ignoring only occurrences inside excluded phrases."""
+    if exact:
+        return text.strip() == pattern
+    if pattern not in text:
+        return False
+    if not exclude:
+        return True
+    # Look around each hit, keeping independent mentions in the same message.
+    start = text.find(pattern)
+    while start >= 0:
+        end = start + len(pattern)
+        if not any(
+            text.find(word, max(0, end - len(word)), start + len(word)) >= 0 for word in exclude
+        ):
+            return True
+        start = text.find(pattern, start + 1)
+    return False
+
+
+def _aggregate(transcript, messages, terms, exact_terms=(), term_exclusions=None):
     """Compute a contiguous, non-empty slice without copying the surrounding source."""
     patterns = _terms(terms)
+    excluded = term_exclusions or {}
     days = {}
     months = defaultdict(_bucket)
     years = defaultdict(_bucket)
@@ -100,7 +121,7 @@ def _aggregate(transcript, messages, terms, exact_terms=()):
         if patterns:
             text = m.text.casefold()
             for term, pattern in patterns.items():
-                if pattern == text.strip() if term in exact_terms else pattern in text:
+                if _matches(text, pattern, term in exact_terms, excluded.get(term, ())):
                     for bucket in (year, month):
                         bucket["terms"].setdefault(term, Counter())[p] += 1
 

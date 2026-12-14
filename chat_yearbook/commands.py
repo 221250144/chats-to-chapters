@@ -7,7 +7,7 @@ from pathlib import Path
 from .adapters import load
 from .analysis import _aggregate
 from .edition import compose
-from .manuscript import MODES, coverage, edition_draft, proofread, resolve
+from .manuscript import MODES, coverage, edition_draft, proofread, resolve, term_audit
 from .model import InputError
 from .notes import load_config
 from .plates import select_plates
@@ -39,6 +39,11 @@ def add_commands(commands, source, dates):
         nargs="+",
         help="一次定位 1 至 30 个编号所在的完整片段，按时间合并去重",
     )
+    page.add_argument(
+        "--context", action="store_true", help="给 --positions 增加前后各一个片段，最多 10 个编号"
+    )
+    page.add_argument("--track", type=int, help="按书稿中从 1 开始的选词序号，按时间回读命中片段")
+    page.add_argument("--highlights", metavar="YYYY", help="选读这一年逐月挑出的候选片段")
     page.add_argument("--person", help="只读该成员参与的片段，例如 P3")
     page.add_argument("--limit", type=int, default=5, help="每批 1 至 30 段")
     page.add_argument("--show-text", action="store_true", help="将命中片段原文打印到当前终端")
@@ -55,7 +60,11 @@ def add_commands(commands, source, dates):
     build.add_argument("--mode", choices=MODES, help="统计版的模板，已有书稿时沿用书稿设置")
     build.add_argument("--strict", action="store_true")
     build.add_argument("-o", "--output", type=Path, required=True)
-    build.add_argument(
+    quotes = build.add_mutually_exclusive_group()
+    quotes.add_argument(
+        "--html-quotes", action="store_true", help="只在 HTML 显示选定的原句，Markdown 不展示"
+    )
+    quotes.add_argument(
         "--include-quotes", action="store_true", help="在网页和 Markdown 中嵌入挑选过的原句"
     )
     build.add_argument("--album", action="store_true", help="另存九张 PNG、九页 PDF、预览和 ZIP")
@@ -103,11 +112,14 @@ def edition_command(args):
             model_dir=args.model_dir,
         )
     if args.action == "read":
-        since, until = reading_scope(tx, args)
         return passages(
             tx,
-            since=since,
-            until=until,
+            since=args.since,
+            until=args.until,
+            book=resolve(tx, load_config(args.config)) if args.config is not None else None,
+            track=args.track,
+            highlights=args.highlights,
+            context=args.context,
             after=args.after,
             limit=args.limit,
             person=args.person,
@@ -118,8 +130,9 @@ def edition_command(args):
         book = resolve(tx, load_config(args.config))
         result = coverage(tx, book, strict=args.strict)
         messages = tx.select(book.since, book.until)
-        data = _aggregate(tx, messages, book.notes.terms, book.exact_terms)
+        data = _aggregate(tx, messages, book.notes.terms, book.exact_terms, book.term_exclusions)
         plates = select_plates(data, messages, book)
+        result["term_audit"] = term_audit(messages, book)
         result["chart_plan"] = [
             {
                 "page": i,
@@ -144,6 +157,7 @@ def edition_command(args):
         album=args.album,
         story_album=args.story_album,
         include_quotes=args.include_quotes,
+        html_quotes=args.html_quotes,
     )
 
 

@@ -109,14 +109,26 @@ def _rank(data):
     return sorted(data["people"], key=lambda p: (-data["people"][p]["messages"], int(p[1:])))
 
 
-def _years(data, names):
+def _years(data, names, stable=None):
     f = Figure(2, "每年的发言份额", "一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。")
     order = _rank(data)
+    colors = PALETTE
+    if data["kind"] == "duo":
+        order = sorted(order, key=lambda p: int(p[1:]))
+        colors = [BLUE if p == "P1" else PINK for p in order]
+    elif stable:
+        # Keep each member's colour as the reader moves between years.
+        shown = [p for p in stable if p in order[:5]]
+        remaining = [p for p in order[:5] if p not in shown]
+        fixed = [PALETTE[stable.index(p)] for p in shown]
+        spare = [c for c in PALETTE[:5] if c not in fixed]
+        colors = fixed + spare + [PALETTE[-1]]
+        order = shown + remaining + order[5:]
     cols = order[:5] + ([""] if len(order) > 5 else [])
     cell = (RIGHT - LEFT) / len(cols)
     for i, p in enumerate(cols):
         x = LEFT + i * cell
-        f.box(x, 108, 12, 12, PALETTE[i], 2)
+        f.box(x, 108, 12, 12, colors[i], 2)
         f.text(x + 19, 120, short(names[p], 6) if p else "其余", INK, 15)
     y = 142
     for year, stats in data["years"].items():
@@ -126,7 +138,7 @@ def _years(data, names):
             n = stats["by"].get(p, 0) if p else sum(stats["by"].get(k, 0) for k in order[5:])
             w = 560 * n / stats["messages"]
             name = names.get(p, "其余")
-            f.box(x, y, w, 27, PALETTE[i], 0, f"{name} · {n:,} 条")
+            f.box(x, y, w, 27, colors[i], 0, f"{name} · {n:,} 条")
             if w >= len(f"{n:,}") * 11 + 18:
                 f.text(x + w / 2, y + 19, f"{n:,}", "#fff", 15, "middle", True)
             x += w
@@ -290,11 +302,11 @@ def _motifs(data, names):
     return f.finish(y + 16)
 
 
-def figures(data: dict, aliases=None):
+def figures(data: dict, aliases=None, *, stable=None):
     names = {p: (aliases or {}).get(p, p) for p in data["people"]}
     return {
         "01-calendar": _calendar(data, names),
-        "02-years": _years(data, names),
+        "02-years": _years(data, names, stable),
         "03-hours": _columns(
             3, "一天里的聊天时间", [f"{v:02d}" for v in range(24)], data["hours"], " 时段", TEAL
         ),

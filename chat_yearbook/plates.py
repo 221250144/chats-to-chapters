@@ -177,13 +177,29 @@ def _busy(messages):
             start = i - best + 1
     section = messages[start : start + best]
     origin = section[0].at
-    counts = Counter(int((m.at - origin).total_seconds() // 300) for m in section)
     people = Counter(m.who for m in section)
-    f = Figure(3, "这一个小时，每五分钟", "时间从左侧起算。每根柱子是五分钟里的文字条数。")
+    duration = (section[-1].at - origin).total_seconds()
+    # Preserve the rolling-hour statistic and give a short burst a readable scale.
+    if duration < 12 * 60:
+        step, unit, label = 60, "一分钟", "前十二分钟"
+    elif duration < 30 * 60:
+        step, unit, label = 150, "两分半", "前半小时"
+    else:
+        step, unit, label = 300, "五分钟", "这一个小时"
+    counts = Counter(int((m.at - origin).total_seconds() // step) for m in section)
+    subtitle = f"每根柱子代表{unit}。" + (
+        "这一小时的文字都集中在这里。" if step < 300 else "横轴是各段起始时刻。"
+    )
+    f = Figure(3, label + "的发言", subtitle)
     for i in range(12):
         x = LEFT + i * 62.6
         h = 152 * counts[i] / max(counts.values())
-        t = (origin + timedelta(minutes=i * 5)).strftime("%H:%M")
+        minute = (origin.hour * 60 + origin.minute + i * step // 60) % 1440
+        t = (
+            f"+{i * step // 60}:{(i * step) % 60:02d}"
+            if step == 150
+            else f"{minute // 60:02d}:{minute % 60:02d}"
+        )
         f.box(
             x + 7,
             292 - h,
@@ -202,7 +218,7 @@ def _busy(messages):
         "最热闹的一个小时",
         f"{best:,} 条",
         f"从 {origin:%Y.%m.%d %H:%M:%S} 开始的一小时里，有 {len(people):,} 位成员说过话。",
-        f"其中 {sum(v > 1 for v in people.values()):,} 人不止一次开口。图中最密的五分钟留下 {max(counts.values()):,} 条文字。",
+        f"其中 {sum(v > 1 for v in people.values()):,} 人不止一次开口。图中最密的{unit}留下 {max(counts.values()):,} 条文字。",
     )
 
 
@@ -330,12 +346,17 @@ def _voices(messages, names, num=6):
     for m in messages:
         series[m.who][m.at.hour // 4] += 1
     totals = [sum(s[i] for s in series.values()) for i in range(6)]
-    highest = totals.index(max(totals))
+    highest = [i for i, v in enumerate(totals) if v == max(totals)]
 
     def span(n):
         return f"{4 * n:02d}–{4 * n + 4:02d} 时"
 
-    peaks = [f"{_label(names[p])} 的高峰在 {span(s.index(max(s)))}" for p, s in series.items()]
+    peaks = [
+        f"{_label(names[p])} 的高峰在 {span(s.index(max(s)))}"
+        if s.count(max(s)) == 1
+        else f"{_label(names[p])} 有 {s.count(max(s))} 个时段并列最多"
+        for p, s in series.items()
+    ]
     return _pair_histogram(
         num,
         "voices",
@@ -346,7 +367,9 @@ def _voices(messages, names, num=6):
         names,
         "一天里的交集",
         f"{max(totals):,} 条",
-        f"文字最多的时段是 {span(highest)}，占全部记录的 {max(totals) / len(messages):.1%}。",
+        f"文字最多的时段是 {span(highest[0])}，占全部记录的 {max(totals) / len(messages):.1%}。"
+        if len(highest) == 1
+        else f"共有 {len(highest)} 个时段并列最多，每段都占全部记录的 {max(totals) / len(messages):.1%}。",
         "，".join(peaks) + "。",
     )
 
@@ -367,33 +390,40 @@ def _words(data, names, book):
     f = Figure(
         9,
         "熟悉的字眼，谁也说过",
-        "每条最多计一次。带 ＝ 的词只匹配整条，其余按文字包含统计。"
+        "同一条最多计一次。带 ＝ 的词只匹配整条，带 * 的词剔除了易混用法。"
+        if book.term_exclusions
+        else "每条最多计一次。带 ＝ 的词只匹配整条，其余按文字包含统计。"
         if exact
         else "按包含这个词的消息数统计，同一条里说几次都计一条。",
     )
     group = book.mode == "group"
     people = list(names)
+    colors = {p: (BLUE if p == "P1" else PINK) for p in people}
     for i, p in enumerate(people[:2] if not group else []):
-        f.box(235 + 223 * i, 110, 15, 15, (BLUE, PINK)[i], 3)
+        f.box(235 + 223 * i, 110, 15, 15, colors[p], 3)
         f.text(259 + 223 * i, 124, _label(names[p]), INK, 17)
     if group:
         f.text(226, 124, "出现条数", TEAL, 17)
         f.text(RIGHT, 124, "发言人数", MUTED, 17, "end")
     for i, k in enumerate(terms):
         y = 150 + i * 49
-        f.text(LEFT, y + 19, ("＝ " if k in exact else "") + short(k, 9), INK, 18)
+        f.text(
+            LEFT,
+            y + 19,
+            ("＝ " if k in exact else "* " if k in book.term_exclusions else "") + short(k, 9),
+            INK,
+            18,
+        )
         x = 225
         row = counts[k]
-        for j, (p, count) in enumerate(
-            [(None, sum(row.values()))] if group else [(p, row[p]) for p in people]
-        ):
+        for p, count in [(None, sum(row.values()))] if group else [(p, row[p]) for p in people]:
             w = 366 * count / peak
             f.box(
                 x,
                 y,
                 w,
                 26,
-                TEAL if group else (BLUE, PINK)[j],
+                TEAL if group else colors[p],
                 2,
                 f"{names[p] if p else '合计'} · {count:,} 条",
             )
@@ -403,7 +433,7 @@ def _words(data, names, book):
             f.text(RIGHT, y + 19, f"{len(row):,} 人", INK, 17, "end", True)
         else:
             for j, p in enumerate(people):
-                f.text(684 + 102 * j, y + 19, f"{row[p]:,}", (BLUE, PINK)[j], 17, "end", True)
+                f.text(684 + 102 * j, y + 19, f"{row[p]:,}", colors[p], 17, "end", True)
     shared = sum(len(v) > 1 for v in counts.values())
     unit = "整条都是" if t in exact else "提到"
     months = sum(t in row["terms"] for row in data["months"].values())
@@ -475,13 +505,24 @@ def _balance(data, names):
         )
         if step > 42 or i in (0, len(keys) - 1):
             f.text(x, y + 20 if frac < 0.5 else y - 12, f"{frac:.0%}", color, 15, "middle", True)
-    count = sum((p[2] - 0.5) * (q[2] - 0.5) < 0 for p, q in zip(parts, parts[1:]))
+    leads = [p[2] for p in parts if p[2] != 0.5]
+    count = sum((u - 0.5) * (v - 0.5) < 0 for u, v in zip(leads, leads[1:]))
+    low = min(range(len(parts)), key=lambda i: parts[i][2])
+    high = max(range(len(parts)), key=lambda i: parts[i][2])
+    if low == high:
+        verdict = f"{_label(names[a])} 在这 {len(keys)} 期都占 {parts[low][2]:.1%}。"
+    else:
+        start, end = sorted((low, high))
+        verdict = f"{_date(keys[start])}，{_label(names[a])} 发出的文字占 {parts[start][2]:.1%}。到了 {_date(keys[end])}，这一比例是 {parts[end][2]:.1%}。"
+        if start > 0 and end < len(keys) - 1 and parts[0][2] == parts[-1][2]:
+            verdict += f"首尾两期都是 {parts[0][2]:.1%}。"
+
     return Plate(
         "06-balance",
         f.finish(tall + 23),
         "有时换个人多说些" if count else "两个人各说了多少",
         f"{count:,} 次换边" if count else f"{len(keys)} 期",
-        f"按有记录的{'年份' if len(keys[0]) == 4 else '月份'}看，{_label(names[a])} 发出的文字从 {_date(keys[0])} 的 {parts[0][2]:.1%} 到 {_date(keys[-1])} 的 {parts[-1][2]:.1%}。",
+        verdict,
         f"离半数最近的一期在 {_date(keys[min(range(len(parts)), key=lambda i: abs(parts[i][2] - 0.5))])}。图上的百分数是{_label(names[a])} 占当期的份额。",
     )
 
@@ -502,7 +543,9 @@ def _timeline(data, names, book):
     f = Figure(
         8,
         "第一次写下这些字眼的月份",
-        "只看这份记录里两人都用过的词。带 ＝ 的词只匹配整条。"
+        "只看两人都用过的词。＝ 表示整条匹配，* 表示剔除了易混用法。"
+        if book.term_exclusions
+        else "只看这份记录里两人都用过的词。带 ＝ 的词只匹配整条。"
         if book.exact_terms
         else "只看这份记录里两人都用过的词，各取最早出现的月份。",
     )
@@ -517,7 +560,14 @@ def _timeline(data, names, book):
             (int(first_a[:4]) - int(first_b[:4])) * 12 + int(first_a[5:]) - int(first_b[5:])
         )
         gaps[t] = months
-        f.text(LEFT, y + 22, ("＝ " if t in book.exact_terms else "") + short(t, 9), INK, 18)
+        f.text(
+            LEFT,
+            y + 22,
+            ("＝ " if t in book.exact_terms else "* " if t in book.term_exclusions else "")
+            + short(t, 9),
+            INK,
+            18,
+        )
         for x, s, c, bg in [(304, first_a, BLUE, "#e4eef4"), (495, first_b, PINK, "#f6e5e5")]:
             f.box(x - 85, y, 170, 33, bg, 4)
             f.text(x, y + 23, _date(s), c, 18, "middle", True)
@@ -549,19 +599,19 @@ def _renumber(plate, n):
     )
 
 
-def _fallback(data, names):
+def _fallback(data, names, stable):
     return [
         Plate(k, v, *desc, side)
         for (k, v), desc, side in zip(
-            figures(data, names).items(), captions(data, names), observations(data)
+            figures(data, names, stable=stable).items(), captions(data, names), observations(data)
         )
     ]
 
 
-def select_plates(data, messages, book):
+def select_plates(data, messages, book, *, stable=None):
     """Keep built-in statistics usable for single-author, clipped and sparse inputs."""
     names = {p: book.notes.aliases[p] for p in sorted(data["people"], key=lambda p: int(p[1:]))}
-    old = _fallback(data, names)
+    old = _fallback(data, names, stable)
     plates = [old[0], old[1]]
     twin = len(names) == 2 and book.mode != "group"
     shown = set(sorted(names, key=lambda k: -data["people"][k]["messages"])[:8])

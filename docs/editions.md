@@ -20,7 +20,7 @@ python3 scripts/chapters.py verify chat_yearbook/samples/duo.jsonl --config chat
 python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_yearbook/samples/couple.book.json --strict --include-quotes -o out/finished
 ```
 
-打开 `out/finished/index.html`。六篇故事引用 36 个不同的证据位置，选出 30 条不同的原句。多个篇章可以用到同一句。去掉 `--include-quotes`，另选一个输出目录，就能得到只有叙述与统计的版本。
+打开 `out/finished/index.html`。六篇故事引用 36 个不同的证据位置，选出 30 条不同的原句。多个篇章可以用到同一句。去掉 `--include-quotes`，另选一个输出目录，就能得到只有叙述与统计的版本。换成 `--html-quotes` 可只在网页摘录。两个参数互斥。
 
 ## 选输入、找段落
 
@@ -41,6 +41,7 @@ python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_
 | `title`、`subtitle` | 标题至多 80 字，副题至多 180 字，可留空。书名会出现在 PDF 和每张 PNG 上。 |
 | `aliases` | P 编号到显示名的映射，单个称呼最多 24 字，忽略大小写后不可重复。只替换发言标签，原句里出现的名字保持原样。 |
 | `terms` | 最多 24 个候选词，每个至多 40 字。图里显示前 6 个。没有命中时改看文字长度分布。 |
+| `term_exclusions` | 从包含匹配的词到易混长词列表的映射。每个词至多列 24 个更长字串，每个不超过 80 字。只剔除这些长词内的命中。不可与该词的整条匹配合用。 |
 | `exact_terms` | `terms` 的无重复子集，忽略消息首尾空白后按整条匹配。其他词按包含统计。匹配均不区分大小写。 |
 | `readings` | 按成品顺序排列的篇章数组。每篇有单行 `title`、`body` 和 `lines`。标题最多 80 字，正文最多 2,000 字。 |
 | `kind` | `year` 只含同一年的证据，`change` 至少两个日期，`profile` 一位人物，`pair` 两位人物，`moment` 一个瞬间，默认 `story`。 |
@@ -48,7 +49,9 @@ python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_
 | `lines` | 从 1 开始的 `pos` 数组，递增、无重复，每篇 1 至 48 个，必须在选定日期内。 |
 | `beats` | 可选。每篇最多 8 个场景。每项为 `{"at": 22, "body": "…"}`，位置来自本篇 `lines` 且逐项递增，正文最多 400 字。场景日期取自该位置，展示的原句按场景分组。 |
 | `plate` | 可选。`{"page": 4, "caption": "…"}`。同一篇只能对应一页，每个页码全书最多用一次。1 至 9 页，短文上限 72 字。 |
-| `quotes` | 允许展示的 `lines` 子集，递增、无重复。新书稿省略或设为 `[]` 均不摘录。兼容旧版无 `mode` 的配置，省略时沿用全部 `lines`。任何版本都要显式加 `--include-quotes` 才展示。 |
+| `quotes` | 允许展示的 `lines` 子集，递增、无重复。新书稿省略或设为 `[]` 均不摘录。兼容旧版无 `mode` 的配置，省略时沿用全部 `lines`。必须显式加 `--html-quotes` 或 `--include-quotes` 才展示。 |
+
+`verify` 会给出选词匹配检查 `term_audit`、无证据的月份和两人故事中的引用方向。可用 `read --highlights 2024` 选读各月，`read --track 1` 追踪书稿里第一个词，`read --positions 8 22 --context` 取相邻片段和指定位置间的时间差。[用法与例子](../references/storytelling.md)
 
 `verify` 校验输入摘要、日期、人物、引用编号、重复篇章等。`--strict` 还要求有篇章、覆盖每个有记录年份、有多人时至少出现两位证据作者。跨天双人书须有变化篇。群聊须有小传，多人群聊还须有两人故事。`unprofiled` 列出尚未写小传的成员，`pairs_without_replies` 指出证据里缺少双方直接引用的组合。这些提示不自动判错。`year_pieces` 给出各年年记篇数，`cross_year_pieces` 列跨年篇号，`single_day_portraits` 列主角只有一天证据的小传。小传人数不超过 16 时，`unwritten_pairs` 列出小传人物中尚未合写的组合。`chart_plan` 预告全期九图标题和统计值，`story_pages` 是已有选文的页码。通过校验也要回看上下文，确认文字含义。[群聊示例](../chat_yearbook/samples/group.book.json)
 
@@ -63,7 +66,7 @@ python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_
 | `png/*.png`、`contact.png`、`plates.zip` | 加 `--album` 生成 9 张 3:4 图片、预览拼图和仅包含这 9 张图片的 ZIP。 |
 | `album.pdf` | 加 `--album` 生成带书签的 9 页图册，逐页嵌图，正文不可搜索。长篇故事请读 HTML。 |
 
-想让每页多一段故事，选好有根据的 `plate` 后把 `build --album` 换成 `build --story-album`。上图的篇名过长时缩到 17 字，未选文的页保留旁注。`--include-quotes` 只影响网页和 Markdown。回读、分享原句、分享故事短文的范围应分别核对。
+想让每页多一段故事，选好有根据的 `plate` 后把 `build --album` 换成 `build --story-album`。上图的篇名过长时缩到 17 字，未选文的页保留旁注。`--html-quotes` 只影响网页，`--include-quotes` 同时影响网页和 Markdown。回执 `included_quotes` 是网页摘录的不同消息数，`markdown_quotes` 是 Markdown 对应的数量。回读、分享原句、分享故事短文的范围应分别核对。
 
 ```sh
 python3 scripts/chapters.py build chat_yearbook/samples/group.jsonl --config chat_yearbook/samples/group.book.json --strict --story-album -o out/stories

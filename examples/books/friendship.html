@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-StCuK+bbukKkue4ogDWjFSfcgR2tmMS/JatAX9dhigc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-pXejJwC1gdRZBzdgXVz8r+BSA3rbiwkr/KryiUk/D/Y='; base-uri 'none'; form-action 'none'">
 <title>路灯下见 · 聊以成书</title><style>* {box-sizing:border-box}
 [hidden] {display:none!important}
 :root {
@@ -232,7 +232,34 @@ body.reading {overflow:hidden}
   .pick-dates input {display:block;width:100%;padding:6px 2px;font-size:14px}
   .period-card b {font-size:20px}
   .period-card p {font-size:13px}
-}</style></head>
+}
+.beat:focus {outline:none;border-left:3px solid var(--accent);padding-left:15px}
+.calendar-choice,.thread-picks {display:flex;align-items:center;gap:14px 25px;flex-wrap:wrap;margin:21px 0}
+.calendar-choice label,.thread-picks label {display:flex;gap:12px;align-items:center;color:var(--soft);font-size:15px}
+.calendar-choice label {white-space:nowrap}
+.thread-picks select {max-width:min(56vw,360px)}
+#calendar-days {display:flex;gap:6px;flex-wrap:wrap}
+#calendar-days button {border:1px solid var(--rule);font-size:14px;line-height:42px;min-width:44px}
+#calendar-days button[aria-pressed=true] {background:var(--accent);color:var(--paper)}
+#thread-result>p {color:var(--soft);font-size:15px}
+.thread-chart {margin:13px 0 20px}
+.thread-row {display:grid;width:100%;align-items:center;padding:10px 0;grid-template-columns:6em minmax(35px,1fr) 5em 10em;gap:16px;line-height:1.6;
+   border-bottom:1px solid var(--rule);text-align:left;cursor:auto}
+.thread-row i {display:block;height:10px;background:linear-gradient(to right,var(--accent) var(--portion),var(--pale) var(--portion))}
+button.thread-row {cursor:pointer}
+.thread-row b,.thread-row small {text-align:right}
+.thread-row b {font:20px var(--roman);color:var(--accent)}
+.thread-row small {color:var(--soft);font-size:14px}
+.thread-row[aria-pressed=true] {background:var(--pale)}
+.thread-paths {display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--accent);font-size:15px}
+.thread-paths button {color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){
+  .thread-row {font-size:14px;gap:0 10px;grid-template-columns:6em minmax(30px,1fr) 4.4em}
+  .thread-row b {font-size:18px}
+  .thread-row small {grid-column:2/4;font-size:12px}
+  .calendar-choice label,.thread-picks label {font-size:14px}
+}
+@media print {.calendar-choice,.thread-paths,#focus-day {display:none}}</style></head>
 <body class="friendship" id="top">
 <div class="bar"><nav class="wrap" aria-label="章节"><a class="brand" href="#top">聊以成书</a>
 <a href="#stories">故事</a><a href="#people">人物</a><a href="#compare">对照</a><a href="#figures">九图</a><select id="year" aria-label="所读年份"><option value="all">全部年份</option><option value="2022">2022 年</option><option value="2023">2023 年</option><option value="2024">2024 年</option><option value="2025">2025 年</option></select></nav></div>
@@ -296,22 +323,22 @@ body.reading {overflow:hidden}
         <article class="story" id="story-1" data-kind="change"
         data-dates="2022-09-01 2023-07-01 2025-02-02 2025-02-03" data-years="2022 2023 2025" data-people="P1 P2">
         <aside><span class="order">01</span><b>变化</b><time>2022.09.01 — 2025.02.03</time></aside>
-        <section><h3>碰头地点，越说越短</h3><p>东站北口原本是个要核对好几遍的地方，后来，四个字就够了。</p><div class="beat"><time>2022.09.01</time><p>方糖看见两棵树。阿川指认了其中一棵的真身，碰头地点也就定下来了。</p></div><div class="excerpt"><blockquote><div><b class="c0">方糖</b><time>15:05:00</time></div><p>东站北口有两棵树，站哪棵啊</p></blockquote><blockquote><div><b class="c1">阿川</b><time>15:07:56</time></div><p>有一棵是路灯</p></blockquote><blockquote><div><b class="c0">方糖</b><time>15:09:18</time></div><p>那就站路灯下面</p></blockquote></div><div class="beat"><time>2023.07.01</time><p>隔年改了车站，方糖报出老地方。阿川好奇，怎么记得这么清楚。</p></div><div class="excerpt"><blockquote><div><b class="c0">方糖</b><time>16:13:15</time></div><p>路灯下见</p></blockquote><span class="omission" aria-label="中间有省略">···</span><blockquote><div><b class="c0">方糖</b><time>16:15:03</time></div><p>那棵树挺亮的</p></blockquote></div><div class="beat"><time>2025.02.02</time><p>再后来，两个人住到了不同城市。去东站接人，阿川又把那道选择题还给了方糖。</p></div><div class="excerpt"><blockquote><div><b class="c1">阿川</b><time>10:45:45</time></div><p>我去接。认灯还是认树</p></blockquote><div class="stamp">2025.02.03</div><blockquote><div><b class="c1">阿川</b><time>11:09:34</time></div><p>依然只有一棵</p></blockquote></div><a class="to-chart" data-plate="1" href="#fig-1">图 01　↗</a></section></article><article class="story" id="story-2" data-kind="year"
+        <section><h3>碰头地点，越说越短</h3><p>东站北口原本是个要核对好几遍的地方，后来，四个字就够了。</p><div class="beat" data-scene="2022-09-01"><time>2022.09.01</time><p>方糖看见两棵树。阿川指认了其中一棵的真身，碰头地点也就定下来了。</p></div><div class="excerpt"><blockquote><div><b class="c2">方糖</b><time>15:05:00</time></div><p>东站北口有两棵树，站哪棵啊</p></blockquote><blockquote><div><b class="c1">阿川</b><time>15:07:56</time></div><p>有一棵是路灯</p></blockquote><blockquote><div><b class="c2">方糖</b><time>15:09:18</time></div><p>那就站路灯下面</p></blockquote></div><div class="beat" data-scene="2023-07-01"><time>2023.07.01</time><p>隔年改了车站，方糖报出老地方。阿川好奇，怎么记得这么清楚。</p></div><div class="excerpt"><blockquote><div><b class="c2">方糖</b><time>16:13:15</time></div><p>路灯下见</p></blockquote><span class="omission" aria-label="中间有省略">···</span><blockquote><div><b class="c2">方糖</b><time>16:15:03</time></div><p>那棵树挺亮的</p></blockquote></div><div class="beat" data-scene="2025-02-02 2025-02-03"><time>2025.02.02</time><p>再后来，两个人住到了不同城市。去东站接人，阿川又把那道选择题还给了方糖。</p></div><div class="excerpt"><blockquote><div><b class="c1">阿川</b><time>10:45:45</time></div><p>我去接。认灯还是认树</p></blockquote><div class="stamp">2025.02.03</div><blockquote><div><b class="c1">阿川</b><time>11:09:34</time></div><p>依然只有一棵</p></blockquote></div><a class="to-chart" data-plate="1" href="#fig-1">图 01　↗</a></section></article><article class="story" id="story-2" data-kind="year"
         data-dates="2022-09-01" data-years="2022" data-people="P1 P2">
         <aside><span class="order">02</span><b>年记</b><time>2022.09.01</time></aside>
-        <section><h3>先到的是包</h3><p>两个人第一次碰头的时候，报给方糖的是一只快要散架的蓝包。方糖先认出了包，顺手给那天的见面排了个先后。</p><div class="excerpt"><div class="stamp">2022.09.01</div><blockquote><div><b class="c0">方糖</b><time>15:05:00</time></div><p>东站北口有两棵树，站哪棵啊</p></blockquote><span class="omission" aria-label="中间有省略">···</span><blockquote><div><b class="c1">阿川</b><time>15:13:33</time></div><p>我背一个快散架的蓝包</p></blockquote><blockquote><div><b class="c0">方糖</b><time>15:16:14</time></div><p>看见了，包比人先到</p></blockquote></div><a class="to-chart" data-plate="4" href="#fig-4">图 04　↗</a></section></article><article class="story" id="story-3" data-kind="year"
+        <section><h3>先到的是包</h3><p>两个人第一次碰头的时候，报给方糖的是一只快要散架的蓝包。方糖先认出了包，顺手给那天的见面排了个先后。</p><div class="excerpt"><div class="stamp">2022.09.01</div><blockquote><div><b class="c2">方糖</b><time>15:05:00</time></div><p>东站北口有两棵树，站哪棵啊</p></blockquote><span class="omission" aria-label="中间有省略">···</span><blockquote><div><b class="c1">阿川</b><time>15:13:33</time></div><p>我背一个快散架的蓝包</p></blockquote><blockquote><div><b class="c2">方糖</b><time>15:16:14</time></div><p>看见了，包比人先到</p></blockquote></div><a class="to-chart" data-plate="4" href="#fig-4">图 04　↗</a></section></article><article class="story" id="story-3" data-kind="year"
         data-dates="2023-03-05" data-years="2023" data-people="P1 P2">
         <aside><span class="order">03</span><b>年记</b><time>2023.03.05</time></aside>
-        <section><h3>黄色的一块补丁</h3><p>阿川觉得补过的背包像个信封。方糖回得也快，连邮戳都安排好了。</p><div class="excerpt"><div class="stamp">2023.03.05</div><blockquote><div><b class="c0">方糖</b><time>09:18:00</time></div><p>蓝包修好了没</p></blockquote><blockquote><div><b class="c1">阿川</b><time>09:18:37</time></div><p>补了一块黄色的布</p></blockquote><blockquote><div><b class="c1">阿川</b><time>09:22:07</time></div><p>背起来像个信封</p></blockquote><blockquote><div><b class="c0">方糖</b><time>09:24:03</time></div><p>那以后收到就回个邮戳</p></blockquote></div><a class="to-chart" data-plate="7" href="#fig-7">图 07　↗</a></section></article><article class="story" id="story-4" data-kind="year"
+        <section><h3>黄色的一块补丁</h3><p>阿川觉得补过的背包像个信封。方糖回得也快，连邮戳都安排好了。</p><div class="excerpt"><div class="stamp">2023.03.05</div><blockquote><div><b class="c2">方糖</b><time>09:18:00</time></div><p>蓝包修好了没</p></blockquote><blockquote><div><b class="c1">阿川</b><time>09:18:37</time></div><p>补了一块黄色的布</p></blockquote><blockquote><div><b class="c1">阿川</b><time>09:22:07</time></div><p>背起来像个信封</p></blockquote><blockquote><div><b class="c2">方糖</b><time>09:24:03</time></div><p>那以后收到就回个邮戳</p></blockquote></div><a class="to-chart" data-plate="7" href="#fig-7">图 07　↗</a></section></article><article class="story" id="story-4" data-kind="year"
         data-dates="2024-06-20" data-years="2024" data-people="P1 P2">
         <aside><span class="order">04</span><b>年记</b><time>2024.06.20</time></aside>
-        <section><h3>风吹凉的是什么</h3><p>方糖答辩过了要请客，阿川却不肯再坐老位置。方糖开玩笑说阿川终于知道心疼自己，听到末尾才知道，阿川担心的是面。</p><div class="excerpt"><div class="stamp">2024.06.20</div><blockquote><div><b class="c0">方糖</b><time>19:20:00</time></div><p>答辩过了！</p></blockquote><span class="omission" aria-label="中间有省略">···</span><blockquote><div><b class="c0">方糖</b><time>19:25:45</time></div><p>这顿我请，还是门口？</p></blockquote><blockquote><div><b class="c1">阿川</b><time>19:28:30</time></div><p>这次别坐门口了，风大</p></blockquote><blockquote><div><b class="c0">方糖</b><time>19:29:41</time></div><p>怎么，终于学会爱惜自己了</p></blockquote><blockquote><div><b class="c1">阿川</b><time>19:33:45</time></div><p>主要怕吹凉了面</p></blockquote></div><a class="to-chart" data-plate="5" href="#fig-5">图 05　↗</a></section></article><article class="story" id="story-5" data-kind="year"
+        <section><h3>风吹凉的是什么</h3><p>方糖答辩过了要请客，阿川却不肯再坐老位置。方糖开玩笑说阿川终于知道心疼自己，听到末尾才知道，阿川担心的是面。</p><div class="excerpt"><div class="stamp">2024.06.20</div><blockquote><div><b class="c2">方糖</b><time>19:20:00</time></div><p>答辩过了！</p></blockquote><span class="omission" aria-label="中间有省略">···</span><blockquote><div><b class="c2">方糖</b><time>19:25:45</time></div><p>这顿我请，还是门口？</p></blockquote><blockquote><div><b class="c1">阿川</b><time>19:28:30</time></div><p>这次别坐门口了，风大</p></blockquote><blockquote><div><b class="c2">方糖</b><time>19:29:41</time></div><p>怎么，终于学会爱惜自己了</p></blockquote><blockquote><div><b class="c1">阿川</b><time>19:33:45</time></div><p>主要怕吹凉了面</p></blockquote></div><a class="to-chart" data-plate="5" href="#fig-5">图 05　↗</a></section></article><article class="story" id="story-5" data-kind="year"
         data-dates="2025-11-18" data-years="2025" data-people="P2 P1">
         <aside><span class="order">05</span><b>年记</b><time>2025.11.18</time></aside>
-        <section><h3>街对面的两把椅子</h3><p>面馆搬家后，方糖问起的第一件事是门口还有没有座。明明还有两把，方糖却说下回往里坐。去年坐哪儿引出的那个笑话，这一次轮到阿川来接。</p><div class="excerpt"><div class="stamp">2025.11.18</div><blockquote><div><b class="c1">阿川</b><time>18:06:00</time></div><p>今晚经过学校，面馆搬到街对面了</p></blockquote><blockquote><div><b class="c0">方糖</b><time>18:10:08</time></div><p>门口还有座吗</p></blockquote><blockquote><div><b class="c1">阿川</b><time>18:12:42</time></div><p>门口有两把椅子</p></blockquote><blockquote><div><b class="c0">方糖</b><time>18:13:42</time></div><p>那下回坐里面吧</p></blockquote><blockquote><div><b class="c1">阿川</b><time>18:17:35</time></div><p>怕面凉？</p></blockquote><blockquote><div><b class="c0">方糖</b><time>18:19:54</time></div><p>对</p></blockquote></div><a class="to-chart" data-plate="8" href="#fig-8">图 08　↗</a></section></article><article class="story" id="story-6" data-kind="story"
+        <section><h3>街对面的两把椅子</h3><p>面馆搬家后，方糖问起的第一件事是门口还有没有座。明明还有两把，方糖却说下回往里坐。去年坐哪儿引出的那个笑话，这一次轮到阿川来接。</p><div class="excerpt"><div class="stamp">2025.11.18</div><blockquote><div><b class="c1">阿川</b><time>18:06:00</time></div><p>今晚经过学校，面馆搬到街对面了</p></blockquote><blockquote><div><b class="c2">方糖</b><time>18:10:08</time></div><p>门口还有座吗</p></blockquote><blockquote><div><b class="c1">阿川</b><time>18:12:42</time></div><p>门口有两把椅子</p></blockquote><blockquote><div><b class="c2">方糖</b><time>18:13:42</time></div><p>那下回坐里面吧</p></blockquote><blockquote><div><b class="c1">阿川</b><time>18:17:35</time></div><p>怕面凉？</p></blockquote><blockquote><div><b class="c2">方糖</b><time>18:19:54</time></div><p>对</p></blockquote></div><a class="to-chart" data-plate="8" href="#fig-8">图 08　↗</a></section></article><article class="story" id="story-6" data-kind="story"
         data-dates="2022-09-01 2023-03-05 2024-07-03 2025-02-03" data-years="2022 2023 2024 2025" data-people="P2 P1">
         <aside><span class="order">06</span><b>故事</b><time>2022.09.01 — 2025.02.03</time></aside>
-        <section><h3>绿色的那一针</h3><p>新住处的柜子很矮，蓝包却先挂起来了。听阿川说又补了一块绿的，才知道那只开学时就快散架的包，还陪着阿川换了城市。隔年二月到车站，方糖又认出了它。</p><div class="excerpt"><div class="stamp">2022.09.01</div><blockquote><div><b class="c1">阿川</b><time>15:13:33</time></div><p>我背一个快散架的蓝包</p></blockquote><div class="stamp">2024.07.03</div><blockquote><div><b class="c1">阿川</b><time>21:20:45</time></div><p>第一件挂起来的是蓝包</p></blockquote><blockquote><div><b class="c0">方糖</b><time>21:23:00</time></div><p>还没散架啊</p></blockquote><blockquote><div><b class="c1">阿川</b><time>21:23:41</time></div><p>又缝了一次，这回是绿色</p></blockquote><div class="stamp">2025.02.03</div><blockquote><div><b class="c0">方糖</b><time>11:13:57</time></div><p>看见蓝包了</p></blockquote><blockquote><div><b class="c1">阿川</b><time>11:16:46</time></div><p>这次谁比谁先到</p></blockquote></div><a class="to-chart" data-plate="9" href="#fig-9">图 09　↗</a></section></article></section><div id="people"><div data-view="all"><section class="chapter"><div class="heading"><div>
+        <section><h3>绿色的那一针</h3><p>新住处的柜子很矮，蓝包却先挂起来了。听阿川说又补了一块绿的，才知道那只开学时就快散架的包，还陪着阿川换了城市。隔年二月到车站，方糖又认出了它。</p><div class="excerpt"><div class="stamp">2022.09.01</div><blockquote><div><b class="c1">阿川</b><time>15:13:33</time></div><p>我背一个快散架的蓝包</p></blockquote><div class="stamp">2024.07.03</div><blockquote><div><b class="c1">阿川</b><time>21:20:45</time></div><p>第一件挂起来的是蓝包</p></blockquote><blockquote><div><b class="c2">方糖</b><time>21:23:00</time></div><p>还没散架啊</p></blockquote><blockquote><div><b class="c1">阿川</b><time>21:23:41</time></div><p>又缝了一次，这回是绿色</p></blockquote><div class="stamp">2025.02.03</div><blockquote><div><b class="c2">方糖</b><time>11:13:57</time></div><p>看见蓝包了</p></blockquote><blockquote><div><b class="c1">阿川</b><time>11:16:46</time></div><p>这次谁比谁先到</p></blockquote></div><a class="to-chart" data-plate="9" href="#fig-9">图 09　↗</a></section></article></section><div id="people"><div data-view="all"><section class="chapter"><div class="heading"><div>
         <div class="kicker">02　/　PEOPLE</div><h2>同行的人</h2></div><span></span></div>
         <div class="people"><div class="person"><h4>阿川</h4>
         <strong>23<small> 条</small></strong><p>9 天发言 · 开场 5 次</p>
@@ -351,7 +378,13 @@ body.reading {overflow:hidden}
                 <output class="month-value"></output><p><strong>10</strong> 条文字 · 2 天 · 开场 2 次</p></div><div data-compare-year="2023" hidden><div class="mini"><b>2023</b><span title="2023 年 1 月 · 0 条" aria-label="2023 年 1 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>1</small></span><span title="2023 年 2 月 · 0 条" aria-label="2023 年 2 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>2</small></span><span title="2023 年 3 月 · 4 条" aria-label="2023 年 3 月 · 4 条" style="--h:40.000%" tabindex="0"><i></i><small>3</small></span><span title="2023 年 4 月 · 0 条" aria-label="2023 年 4 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>4</small></span><span title="2023 年 5 月 · 0 条" aria-label="2023 年 5 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>5</small></span><span title="2023 年 6 月 · 0 条" aria-label="2023 年 6 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>6</small></span><span title="2023 年 7 月 · 4 条" aria-label="2023 年 7 月 · 4 条" style="--h:40.000%" tabindex="0"><i></i><small>7</small></span><span title="2023 年 8 月 · 0 条" aria-label="2023 年 8 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>8</small></span><span title="2023 年 9 月 · 0 条" aria-label="2023 年 9 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>9</small></span><span title="2023 年 10 月 · 0 条" aria-label="2023 年 10 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>10</small></span><span title="2023 年 11 月 · 0 条" aria-label="2023 年 11 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>11</small></span><span title="2023 年 12 月 · 0 条" aria-label="2023 年 12 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>12</small></span></div>
                 <output class="month-value"></output><p><strong>8</strong> 条文字 · 2 天 · 开场 2 次</p></div><div data-compare-year="2024" hidden><div class="mini"><b>2024</b><span title="2024 年 1 月 · 0 条" aria-label="2024 年 1 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>1</small></span><span title="2024 年 2 月 · 0 条" aria-label="2024 年 2 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>2</small></span><span title="2024 年 3 月 · 0 条" aria-label="2024 年 3 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>3</small></span><span title="2024 年 4 月 · 0 条" aria-label="2024 年 4 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>4</small></span><span title="2024 年 5 月 · 0 条" aria-label="2024 年 5 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>5</small></span><span title="2024 年 6 月 · 6 条" aria-label="2024 年 6 月 · 6 条" style="--h:60.000%" tabindex="0"><i></i><small>6</small></span><span title="2024 年 7 月 · 5 条" aria-label="2024 年 7 月 · 5 条" style="--h:50.000%" tabindex="0"><i></i><small>7</small></span><span title="2024 年 8 月 · 0 条" aria-label="2024 年 8 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>8</small></span><span title="2024 年 9 月 · 0 条" aria-label="2024 年 9 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>9</small></span><span title="2024 年 10 月 · 0 条" aria-label="2024 年 10 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>10</small></span><span title="2024 年 11 月 · 0 条" aria-label="2024 年 11 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>11</small></span><span title="2024 年 12 月 · 0 条" aria-label="2024 年 12 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>12</small></span></div>
                 <output class="month-value"></output><p><strong>11</strong> 条文字 · 2 天 · 开场 2 次</p></div><div data-compare-year="2025"><div class="mini"><b>2025</b><span title="2025 年 1 月 · 0 条" aria-label="2025 年 1 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>1</small></span><span title="2025 年 2 月 · 10 条" aria-label="2025 年 2 月 · 10 条" style="--h:100.000%" tabindex="0"><i></i><small>2</small></span><span title="2025 年 3 月 · 0 条" aria-label="2025 年 3 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>3</small></span><span title="2025 年 4 月 · 0 条" aria-label="2025 年 4 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>4</small></span><span title="2025 年 5 月 · 0 条" aria-label="2025 年 5 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>5</small></span><span title="2025 年 6 月 · 0 条" aria-label="2025 年 6 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>6</small></span><span title="2025 年 7 月 · 0 条" aria-label="2025 年 7 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>7</small></span><span title="2025 年 8 月 · 0 条" aria-label="2025 年 8 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>8</small></span><span title="2025 年 9 月 · 0 条" aria-label="2025 年 9 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>9</small></span><span title="2025 年 10 月 · 0 条" aria-label="2025 年 10 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>10</small></span><span title="2025 年 11 月 · 6 条" aria-label="2025 年 11 月 · 6 条" style="--h:60.000%" tabindex="0"><i></i><small>11</small></span><span title="2025 年 12 月 · 0 条" aria-label="2025 年 12 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>12</small></span></div>
-                <output class="month-value"></output><p><strong>16</strong> 条文字 · 3 天 · 开场 3 次</p></div></div></div></section><section id="range" class="chapter"><div class="heading">
+                <output class="month-value"></output><p><strong>16</strong> 条文字 · 3 天 · 开场 3 次</p></div></div></div></section><section id="threads" class="chapter"><div class="heading">
+    <h2>这些话，后来还说吗</h2><span>每千条文字中出现的条数</span></div>
+    <template id="thread-data">{"months":{"2022-09":{"by":{"P1":3,"P2":2},"hits":{"0":{"P2":1,"P1":1},"3":{"P1":1},"1":{"P2":1}}},"2022-12":{"by":{"P2":3,"P1":2},"hits":{"3":{"P2":1},"2":{"P2":1}}},"2023-03":{"by":{"P1":2,"P2":2},"hits":{"1":{"P1":1}}},"2023-07":{"by":{"P2":2,"P1":2},"hits":{"0":{"P1":1}}},"2024-06":{"by":{"P1":3,"P2":3},"hits":{"2":{"P1":1,"P2":1},"3":{"P2":1}}},"2024-07":{"by":{"P2":3,"P1":2},"hits":{"1":{"P2":1}}},"2025-02":{"by":{"P1":5,"P2":5},"hits":{"2":{"P1":1},"3":{"P1":1},"0":{"P2":1},"1":{"P1":1}}},"2025-11":{"by":{"P2":3,"P1":3},"hits":{"3":{"P2":2,"P1":1},"2":{"P1":1,"P2":1}}}},"stories":[["0","2022-09-01","P2",1],["0","2022-09-01","P1",1],["3","2022-09-01","P1",1],["0","2023-07-01","P1",1],["1","2022-09-01","P2",2],["1","2023-03-05","P1",3],["2","2024-06-20","P1",4],["2","2024-06-20","P2",4],["3","2024-06-20","P2",4],["3","2025-11-18","P2",5],["2","2025-11-18","P1",5],["2","2025-11-18","P2",5],["3","2025-11-18","P1",5],["1","2022-09-01","P2",6],["1","2023-03-05","P1",6],["1","2024-07-03","P2",6],["1","2025-02-03","P1",6]],"match":["含这个词","含这个词","含这个词","含这个词"]}</template>
+    <div class="thread-picks"><label>字眼<select id="motif"><option value="0">路灯</option><option value="1">蓝包</option><option value="2">门口</option><option value="3">面</option></select></label>
+    <label>发言人<select id="voice"><option value="">所有人</option><option value="P1">方糖</option><option value="P2">阿川</option></select></label></div>
+    <div id="thread-result" aria-live="polite"><p></p><div class="thread-chart"></div>
+    <div class="thread-paths"></div></div></section><section id="range" class="chapter"><div class="heading">
     <h2>单看这几天</h2><button type="button" id="peak-range">回到最热闹的时候</button></div>
     <template id="by-day">{"2022-09-01":5,"2022-12-20":5,"2023-03-05":4,"2023-07-01":4,"2024-06-20":6,"2024-07-03":5,"2025-02-02":5,"2025-02-03":5,"2025-11-18":6}</template><div class="pick-dates">
     <label>从<input id="from-day" type="date"></label><label>到<input id="to-day" type="date"></label></div>
@@ -2266,7 +2299,10 @@ body.reading {overflow:hidden}
 </svg>
 </div>
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 1 图">放大查阅　⤢</button></div>
-            </div><button id="focus-day" hidden>单看这一天　↗</button></figure><figure id="fig-2"><div data-view="all">
+            </div><div class="calendar-choice">
+    <label>按月查看<select id="calendar-month"></select></label>
+    <div id="calendar-days" role="group" aria-label="有记录的日期"></div></div>
+    <button id="focus-day" hidden>单看这一天　↗</button></figure><figure id="fig-2"><div data-view="all">
             <div class="caption"><h3>把日子一页页翻过</h3><strong>45 条</strong></div>
             <p>一共 8 个月有记录，2025.02 最多，有 10 条。</p><div class="plot" tabindex="0" aria-label="把日子一页页翻过"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" width="820" height="330" role="img" aria-label="每年的发言份额" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>每年的发言份额</title><rect width="100%" height="100%" fill="#fffcf6"/>
@@ -2274,32 +2310,32 @@ body.reading {overflow:hidden}
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">每年的发言份额</text>
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
-<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
-<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
-<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
+<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#326595"></rect>
+<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
+<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#b44653"></rect>
+<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2022</text>
-<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#23756b"><title>阿川 · 5 条</title></rect>
+<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#326595"><title>方糖 · 5 条</title></rect>
 <text x="240" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
-<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#c2594d"><title>方糖 · 5 条</title></rect>
+<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#b44653"><title>阿川 · 5 条</title></rect>
 <text x="520" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">10 条</text>
 <text x="34" y="205" fill="#536971" font-size="16" text-anchor="start">2023</text>
-<rect x="100.00" y="185.00" width="280.00" height="27.00" rx="0" fill="#23756b"><title>阿川 · 4 条</title></rect>
+<rect x="100.00" y="185.00" width="280.00" height="27.00" rx="0" fill="#326595"><title>方糖 · 4 条</title></rect>
 <text x="240" y="204" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
-<rect x="380.00" y="185.00" width="280.00" height="27.00" rx="0" fill="#c2594d"><title>方糖 · 4 条</title></rect>
+<rect x="380.00" y="185.00" width="280.00" height="27.00" rx="0" fill="#b44653"><title>阿川 · 4 条</title></rect>
 <text x="520" y="204" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
 <text x="786" y="205" fill="#192d35" font-size="16" text-anchor="end">8 条</text>
 <text x="34" y="248" fill="#536971" font-size="16" text-anchor="start">2024</text>
-<rect x="100.00" y="228.00" width="305.45" height="27.00" rx="0" fill="#23756b"><title>阿川 · 6 条</title></rect>
-<text x="252.727" y="247" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="405.45" y="228.00" width="254.55" height="27.00" rx="0" fill="#c2594d"><title>方糖 · 5 条</title></rect>
-<text x="532.727" y="247" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="100.00" y="228.00" width="254.55" height="27.00" rx="0" fill="#326595"><title>方糖 · 5 条</title></rect>
+<text x="227.273" y="247" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="354.55" y="228.00" width="305.45" height="27.00" rx="0" fill="#b44653"><title>阿川 · 6 条</title></rect>
+<text x="507.273" y="247" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
 <text x="786" y="248" fill="#192d35" font-size="16" text-anchor="end">11 条</text>
 <text x="34" y="291" fill="#536971" font-size="16" text-anchor="start">2025</text>
-<rect x="100.00" y="271.00" width="280.00" height="27.00" rx="0" fill="#23756b"><title>阿川 · 8 条</title></rect>
+<rect x="100.00" y="271.00" width="280.00" height="27.00" rx="0" fill="#326595"><title>方糖 · 8 条</title></rect>
 <text x="240" y="290" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">8</text>
-<rect x="380.00" y="271.00" width="280.00" height="27.00" rx="0" fill="#c2594d"><title>方糖 · 8 条</title></rect>
+<rect x="380.00" y="271.00" width="280.00" height="27.00" rx="0" fill="#b44653"><title>阿川 · 8 条</title></rect>
 <text x="520" y="290" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">8</text>
 <text x="786" y="291" fill="#192d35" font-size="16" text-anchor="end">16 条</text>
 </svg>
@@ -2313,14 +2349,14 @@ body.reading {overflow:hidden}
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">每年的发言份额</text>
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
+<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#326595"></rect>
 <text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
-<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
+<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#b44653"></rect>
 <text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2022</text>
-<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#23756b"><title>方糖 · 5 条</title></rect>
+<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#326595"><title>方糖 · 5 条</title></rect>
 <text x="240" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
-<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#c2594d"><title>阿川 · 5 条</title></rect>
+<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#b44653"><title>阿川 · 5 条</title></rect>
 <text x="520" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">10 条</text>
 </svg>
@@ -2334,14 +2370,14 @@ body.reading {overflow:hidden}
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">每年的发言份额</text>
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
+<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#326595"></rect>
 <text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
-<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
+<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#b44653"></rect>
 <text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2023</text>
-<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#23756b"><title>方糖 · 4 条</title></rect>
+<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#326595"><title>方糖 · 4 条</title></rect>
 <text x="240" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
-<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#c2594d"><title>阿川 · 4 条</title></rect>
+<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#b44653"><title>阿川 · 4 条</title></rect>
 <text x="520" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">8 条</text>
 </svg>
@@ -2355,15 +2391,15 @@ body.reading {overflow:hidden}
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">每年的发言份额</text>
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
-<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
-<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
-<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
+<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#326595"></rect>
+<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
+<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#b44653"></rect>
+<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2024</text>
-<rect x="100.00" y="142.00" width="305.45" height="27.00" rx="0" fill="#23756b"><title>阿川 · 6 条</title></rect>
-<text x="252.727" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="405.45" y="142.00" width="254.55" height="27.00" rx="0" fill="#c2594d"><title>方糖 · 5 条</title></rect>
-<text x="532.727" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="100.00" y="142.00" width="254.55" height="27.00" rx="0" fill="#326595"><title>方糖 · 5 条</title></rect>
+<text x="227.273" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="354.55" y="142.00" width="305.45" height="27.00" rx="0" fill="#b44653"><title>阿川 · 6 条</title></rect>
+<text x="507.273" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">11 条</text>
 </svg>
 </div>
@@ -2376,14 +2412,14 @@ body.reading {overflow:hidden}
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">每年的发言份额</text>
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
+<rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#326595"></rect>
 <text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">方糖</text>
-<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
+<rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#b44653"></rect>
 <text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">阿川</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2025</text>
-<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#23756b"><title>方糖 · 8 条</title></rect>
+<rect x="100.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#326595"><title>方糖 · 8 条</title></rect>
 <text x="240" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">8</text>
-<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#c2594d"><title>阿川 · 8 条</title></rect>
+<rect x="380.00" y="142.00" width="280.00" height="27.00" rx="0" fill="#b44653"><title>阿川 · 8 条</title></rect>
 <text x="520" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">8</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">16 条</text>
 </svg>
@@ -2716,7 +2752,7 @@ body.reading {overflow:hidden}
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 5 图">放大查阅　⤢</button></div>
             </div></figure><figure id="fig-6"><div data-view="all">
             <div class="caption"><h3>两个人各说了多少</h3><strong>4 期</strong></div>
-            <p>按有记录的年份看，方糖 发出的文字从 2022 的 50.0% 到 2025 的 50.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+            <p>2022，方糖 发出的文字占 50.0%。到了 2024，这一比例是 45.5%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>谁发的文字更多</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">06</text>
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">谁发的文字更多</text>
@@ -2745,7 +2781,7 @@ body.reading {overflow:hidden}
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 6 图">放大查阅　⤢</button></div>
             </div><div data-view="2022" hidden>
             <div class="caption"><h3>有时换个人多说些</h3><strong>1 次换边</strong></div>
-            <p>按有记录的月份看，方糖 发出的文字从 2022.09 的 60.0% 到 2022.12 的 40.0%。</p><div class="plot" tabindex="0" aria-label="有时换个人多说些"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+            <p>2022.09，方糖 发出的文字占 60.0%。到了 2022.12，这一比例是 40.0%。</p><div class="plot" tabindex="0" aria-label="有时换个人多说些"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>谁发的文字更多</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">06</text>
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">谁发的文字更多</text>
@@ -2768,7 +2804,7 @@ body.reading {overflow:hidden}
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 6 图">放大查阅　⤢</button></div>
             </div><div data-view="2023" hidden>
             <div class="caption"><h3>两个人各说了多少</h3><strong>2 期</strong></div>
-            <p>按有记录的月份看，方糖 发出的文字从 2023.03 的 50.0% 到 2023.07 的 50.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+            <p>方糖 在这 2 期都占 50.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>谁发的文字更多</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">06</text>
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">谁发的文字更多</text>
@@ -2791,7 +2827,7 @@ body.reading {overflow:hidden}
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 6 图">放大查阅　⤢</button></div>
             </div><div data-view="2024" hidden>
             <div class="caption"><h3>两个人各说了多少</h3><strong>2 期</strong></div>
-            <p>按有记录的月份看，方糖 发出的文字从 2024.06 的 50.0% 到 2024.07 的 40.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+            <p>2024.06，方糖 发出的文字占 50.0%。到了 2024.07，这一比例是 40.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>谁发的文字更多</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">06</text>
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">谁发的文字更多</text>
@@ -2814,7 +2850,7 @@ body.reading {overflow:hidden}
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 6 图">放大查阅　⤢</button></div>
             </div><div data-view="2025" hidden>
             <div class="caption"><h3>两个人各说了多少</h3><strong>2 期</strong></div>
-            <p>按有记录的月份看，方糖 发出的文字从 2025.02 的 50.0% 到 2025.11 的 50.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+            <p>方糖 在这 2 期都占 50.0%。</p><div class="plot" tabindex="0" aria-label="两个人各说了多少"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 391" width="820" height="391" role="img" aria-label="谁发的文字更多" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>谁发的文字更多</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">06</text>
 <text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">谁发的文字更多</text>
@@ -3311,6 +3347,7 @@ body.reading {overflow:hidden}
     if (id("empty")) id("empty").hidden = count > 0;
   }
 
+  let currentScope="";
   function refresh() {
     const selected = year?.value || "all";
     if (id("range") && id("range").dataset.current !== selected) {
@@ -3319,6 +3356,15 @@ body.reading {overflow:hidden}
       id("range").dispatchEvent(new Event("scope-change"));
     }
     for (const panel of all("[data-view]")) panel.hidden = panel.dataset.view !== selected;
+    if (currentScope!==selected) {
+      currentScope=selected;
+      showMonths();
+      topics?.dispatchEvent(new Event("scope-change"));
+      for (const label of all("#fig-1 .hint")) {
+        delete label.dataset.pinned;
+        label.replaceChildren();
+      }
+    }
     for (const duet of all(".duets")) {
       const links = all("[data-duet]",duet);
       for (const link of links) link.hidden = selected !== "all" &&
@@ -3364,14 +3410,16 @@ body.reading {overflow:hidden}
       }
     });
   }
-  function reveal(story) {
+  function reveal(story, day) {
     if (story.hidden) {
       if (year && !story.dataset.years.split(" ").includes(year.value)) year.value = "all";
       selectPerson("");
     }
-    story.scrollIntoView();
-    story.querySelector("h3").setAttribute("tabindex","-1");
-    story.querySelector("h3").focus({preventScroll:true});
+    const scene=day && all(".beat",story).find(b=>b.dataset.scene.split(" ").includes(day));
+    const target=scene || story.querySelector("h3");
+    (scene || story).scrollIntoView();
+    target.setAttribute("tabindex","-1");
+    target.focus({preventScroll:true});
   }
   const entries = all(".contents a");
   const indexDays = new Map();
@@ -3388,7 +3436,7 @@ body.reading {overflow:hidden}
     if (!story) return;
     event.preventDefault();
     if (id("viewer").open) id("viewer").close();
-    reveal(story);
+    reveal(story,link.dataset.when);
   });
   for (const btn of all("[data-plate]")) btn.addEventListener("click", () => {
     if (year) year.value = "all";
@@ -3406,7 +3454,8 @@ body.reading {overflow:hidden}
     if (!pinned && output.dataset.pinned) return;
     if (pinned) output.dataset.pinned = "true";
     output.textContent = text;
-    const date = text.match(/^(\d{4}-\d\d-\d\d) · /)?.[1];
+    const date = text.match(/^(\d{4}-\d\d-\d\d) · [\d,]+ 条$/)?.[1];
+    if (date && pinned) markDay(date);
     if (date && id("range") && pinned) {
       if (output.closest("dialog")) {
         const jumping = document.createElement("button");
@@ -3425,11 +3474,11 @@ body.reading {overflow:hidden}
         button.hidden=false;
       }
     }
+    if (!pinned) return;
     for (const story of indexDays.get(date) || []) {
-      const same = output.closest("[data-view]")?.querySelector(".to-story")?.hash === "#"+story.id;
-      if (same && (indexDays.get(date) || []).length>1) continue;
       const link = document.createElement("a");
       link.href = "#"+story.id;
+      link.dataset.when=date;
       link.textContent = story.querySelector("h3").textContent + "　↗";
       output.appendChild(link);
     }
@@ -3440,7 +3489,9 @@ body.reading {overflow:hidden}
     plot.after(label);
     plot.addEventListener("pointerover", event => explain(event.target, label, false));
     plot.addEventListener("click", event => explain(event.target, label, true));
-    plot.addEventListener("pointerleave", () => {delete label.dataset.pinned});
+    plot.addEventListener("pointerleave", () => {
+      if (!plot.closest("#fig-1")) delete label.dataset.pinned;
+    });
   }
 
   const viewer = id("viewer"), frame = id("frame");
@@ -3547,9 +3598,11 @@ body.reading {overflow:hidden}
       const links=range.querySelector(".range-stories");
       links.replaceChildren();
       for(const story of stories) {
-        if (!story.dataset.dates.split(" ").some(d=>d>=a && d<=b)) continue;
+        const day=story.dataset.dates.split(" ").find(d=>d>=a && d<=b);
+        if (!day) continue;
         const anchor=document.createElement("a");
         anchor.href="#"+story.id;
+        anchor.dataset.when=day;
         anchor.textContent=story.querySelector("h3").textContent + "　↗";
         links.append(anchor);
       }
@@ -3578,5 +3631,150 @@ body.reading {overflow:hidden}
     range.addEventListener("scope-change",resetDates);
     resetDates();
   }
+// The calendar has tiny daily cells. The same dates are reachable as touch
+  // targets and by keyboard without zooming the SVG.
+  const monthChoice=id("calendar-month"), dayChoices=id("calendar-days");
+  let datedCells=new Map();
+  function showDays() {
+    const selected=monthChoice.value;
+    const buttons=(datedCells.get(selected)||[]).map(({date,cell,count})=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=Number(date.slice(8))+"日";
+      button.setAttribute("aria-label",date+" · "+count+" 条");
+      button.dataset.day=date;
+      button.addEventListener("click",()=>{
+        const label=cell.closest(".plot").nextElementSibling;
+        explain(cell,label,true);
+        label.scrollIntoView({block:"nearest"});
+      });
+      return button;
+    });
+    dayChoices.replaceChildren(...buttons);
+  }
+  function showMonths() {
+    datedCells=new Map();
+    let peak=0, target="";
+    for (const cell of all("#fig-1 [data-view]:not([hidden]) rect")) {
+      const text=cell.querySelector("title")?.textContent;
+      const match=text?.match(/^(\d{4}-\d\d-\d\d) · ([\d,]+) 条$/);
+      if(!match) continue;
+      const [,date,count]=match;
+      const n=Number(count.replace(/,/g,""));
+      if (!n) continue;
+      const key=date.slice(0,7);
+      if(!datedCells.has(key)) datedCells.set(key,[]);
+      datedCells.get(key).push({date,cell,count});
+      if (n>peak) {peak=n;target=key;}
+    }
+    monthChoice.closest(".calendar-choice").hidden=!datedCells.size;
+    monthChoice.replaceChildren(...Array.from(datedCells.keys(), k=>new Option(k.replace("-"," 年 ")+" 月",k)));
+    monthChoice.value=target;
+    showDays();
+  }
+  function markDay(date) {
+    const key=date.slice(0,7);
+    if(!datedCells.has(key)) return;
+    if(monthChoice.value!==key) {
+      monthChoice.value=key;
+      showDays();
+    }
+    for(const button of dayChoices.children)
+      button.setAttribute("aria-pressed",String(button.dataset.day===date));
+  }
+  monthChoice.addEventListener("change",()=>{
+    id("focus-day").hidden=true;
+    const label=document.querySelector("#fig-1 [data-view]:not([hidden]) .hint");
+    if(label) {label.replaceChildren();delete label.dataset.pinned;}
+    showDays();
+  });
+
+
+  const topics=id("threads");
+  if(topics) {
+    const {months,stories:refs,match}=JSON.parse(id("thread-data").content.textContent);
+    const motif=id("motif"),voice=id("voice"),result=id("thread-result");
+    const tally=(counts={},p)=>p ? (counts[p] || 0) : Object.values(counts).reduce((s,n)=>s+n,0);
+    const fmt=n=>n.toLocaleString("zh-CN");
+    const rate=({hits,total})=>total ? (hits*1000/total).toFixed(1) : "—";
+    function drawThread(){
+      const word=motif.value, p=voice.value, selected=year?.value || "all";
+      const byYear=selected==="all" && new Set(Object.keys(months).map(m=>m.slice(0,4))).size>1;
+      const buckets=new Map();
+      let hits=0,total=0;
+      for(const [m,row] of Object.entries(months)) {
+        if(selected!=="all" && !m.startsWith(selected+"-")) continue;
+        const key=byYear ? m.slice(0,4) : m;
+        if(!buckets.has(key)) buckets.set(key,{total:0,hits:0});
+        const b=buckets.get(key);
+        const mentions=tally(row.hits[word],p), messages=tally(row.by,p);
+        b.hits+=mentions;
+        b.total+=messages;
+        hits+=mentions;
+        total+=messages;
+      }
+      result.querySelector("p").textContent=total
+        ? match[word]+" · "+fmt(total)+" 条文字里有 "+fmt(hits)+" 条"
+        : "这位发言人在所选时段没有记录";
+      const max=Math.max(...Array.from(buckets.values(),v=>v.total ? v.hits/v.total : 0)) || 1;
+      const bars=result.querySelector(".thread-chart"),paths=result.querySelector(".thread-paths");
+      const related=new Map();
+      for (const [k,day,person,number] of refs) {
+        if (word!==k || (p && person!==p) || (selected!=="all" && !day.startsWith(selected+"-"))) continue;
+        const label=byYear ? day.slice(0,4) : day.slice(0,7);
+        if (!related.has(label)) related.set(label,new Map());
+        if (!related.get(label).has(number)) related.get(label).set(number,day);
+      }
+      function showStories(key) {
+        const entries=new Map();
+        for(const [period,stories] of related) {
+          if (key && key!==period) continue;
+          for(const [number,day] of stories) if(!entries.has(number)) entries.set(number,day);
+        }
+        paths.replaceChildren();
+        if (key) {
+          const reset=document.createElement("button");
+          reset.type="button";
+          reset.textContent="查看各期故事";
+          reset.addEventListener("click",()=>showStories(""));
+          paths.append(reset);
+        }
+        for (const [number,day] of entries) {
+          const link=document.createElement("a");
+          link.href="#story-"+number;
+          link.dataset.when=day;
+          link.textContent=id("story-"+number).querySelector("h3").textContent+"　↗";
+          paths.append(link);
+        }
+        for (const btn of all("button",bars))
+          btn.setAttribute("aria-pressed", String(btn.dataset.period===key));
+      }
+      bars.replaceChildren();
+      for(const [key,value] of buckets) {
+        const clickable=related.has(key);
+        const row=document.createElement(clickable ? "button" : "div");
+        row.className="thread-row";
+        if(clickable) {
+          row.type="button";
+          row.dataset.period=key;
+          row.addEventListener("click",()=>showStories(row.getAttribute("aria-pressed")==="true" ? "" : key));
+        }
+        const when=document.createElement("span");
+        when.textContent=key.replace("-",".")+(clickable ? " ↗" : "");
+        const bar=document.createElement("i");
+        bar.style.setProperty("--portion",(value.total ? 100*value.hits/value.total/max : 0)+"%");
+        const n=document.createElement("b");
+        n.textContent=rate(value);
+        const count=document.createElement("small");
+        count.textContent=value.total ? fmt(value.hits)+" / "+fmt(value.total) : "无记录";
+        row.append(when,bar,n,count);
+        bars.append(row);
+      }
+      showStories("");
+    }
+    for(const input of [motif,voice]) input?.addEventListener("change",drawThread);
+    topics.addEventListener("scope-change",drawThread);
+  }
+
   refresh();
 })();</script></body></html>

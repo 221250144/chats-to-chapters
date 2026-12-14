@@ -23,6 +23,7 @@
     if (id("empty")) id("empty").hidden = count > 0;
   }
 
+  let currentScope="";
   function refresh() {
     const selected = year?.value || "all";
     if (id("range") && id("range").dataset.current !== selected) {
@@ -31,6 +32,15 @@
       id("range").dispatchEvent(new Event("scope-change"));
     }
     for (const panel of all("[data-view]")) panel.hidden = panel.dataset.view !== selected;
+    if (currentScope!==selected) {
+      currentScope=selected;
+      showMonths();
+      topics?.dispatchEvent(new Event("scope-change"));
+      for (const label of all("#fig-1 .hint")) {
+        delete label.dataset.pinned;
+        label.replaceChildren();
+      }
+    }
     for (const duet of all(".duets")) {
       const links = all("[data-duet]",duet);
       for (const link of links) link.hidden = selected !== "all" &&
@@ -76,14 +86,16 @@
       }
     });
   }
-  function reveal(story) {
+  function reveal(story, day) {
     if (story.hidden) {
       if (year && !story.dataset.years.split(" ").includes(year.value)) year.value = "all";
       selectPerson("");
     }
-    story.scrollIntoView();
-    story.querySelector("h3").setAttribute("tabindex","-1");
-    story.querySelector("h3").focus({preventScroll:true});
+    const scene=day && all(".beat",story).find(b=>b.dataset.scene.split(" ").includes(day));
+    const target=scene || story.querySelector("h3");
+    (scene || story).scrollIntoView();
+    target.setAttribute("tabindex","-1");
+    target.focus({preventScroll:true});
   }
   const entries = all(".contents a");
   const indexDays = new Map();
@@ -100,7 +112,7 @@
     if (!story) return;
     event.preventDefault();
     if (id("viewer").open) id("viewer").close();
-    reveal(story);
+    reveal(story,link.dataset.when);
   });
   for (const btn of all("[data-plate]")) btn.addEventListener("click", () => {
     if (year) year.value = "all";
@@ -118,7 +130,8 @@
     if (!pinned && output.dataset.pinned) return;
     if (pinned) output.dataset.pinned = "true";
     output.textContent = text;
-    const date = text.match(/^(\d{4}-\d\d-\d\d) · /)?.[1];
+    const date = text.match(/^(\d{4}-\d\d-\d\d) · [\d,]+ 条$/)?.[1];
+    if (date && pinned) markDay(date);
     if (date && id("range") && pinned) {
       if (output.closest("dialog")) {
         const jumping = document.createElement("button");
@@ -137,11 +150,11 @@
         button.hidden=false;
       }
     }
+    if (!pinned) return;
     for (const story of indexDays.get(date) || []) {
-      const same = output.closest("[data-view]")?.querySelector(".to-story")?.hash === "#"+story.id;
-      if (same && (indexDays.get(date) || []).length>1) continue;
       const link = document.createElement("a");
       link.href = "#"+story.id;
+      link.dataset.when=date;
       link.textContent = story.querySelector("h3").textContent + "　↗";
       output.appendChild(link);
     }
@@ -152,7 +165,9 @@
     plot.after(label);
     plot.addEventListener("pointerover", event => explain(event.target, label, false));
     plot.addEventListener("click", event => explain(event.target, label, true));
-    plot.addEventListener("pointerleave", () => {delete label.dataset.pinned});
+    plot.addEventListener("pointerleave", () => {
+      if (!plot.closest("#fig-1")) delete label.dataset.pinned;
+    });
   }
 
   const viewer = id("viewer"), frame = id("frame");
@@ -259,9 +274,11 @@
       const links=range.querySelector(".range-stories");
       links.replaceChildren();
       for(const story of stories) {
-        if (!story.dataset.dates.split(" ").some(d=>d>=a && d<=b)) continue;
+        const day=story.dataset.dates.split(" ").find(d=>d>=a && d<=b);
+        if (!day) continue;
         const anchor=document.createElement("a");
         anchor.href="#"+story.id;
+        anchor.dataset.when=day;
         anchor.textContent=story.querySelector("h3").textContent + "　↗";
         links.append(anchor);
       }
@@ -290,5 +307,150 @@
     range.addEventListener("scope-change",resetDates);
     resetDates();
   }
+// The calendar has tiny daily cells. The same dates are reachable as touch
+  // targets and by keyboard without zooming the SVG.
+  const monthChoice=id("calendar-month"), dayChoices=id("calendar-days");
+  let datedCells=new Map();
+  function showDays() {
+    const selected=monthChoice.value;
+    const buttons=(datedCells.get(selected)||[]).map(({date,cell,count})=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=Number(date.slice(8))+"日";
+      button.setAttribute("aria-label",date+" · "+count+" 条");
+      button.dataset.day=date;
+      button.addEventListener("click",()=>{
+        const label=cell.closest(".plot").nextElementSibling;
+        explain(cell,label,true);
+        label.scrollIntoView({block:"nearest"});
+      });
+      return button;
+    });
+    dayChoices.replaceChildren(...buttons);
+  }
+  function showMonths() {
+    datedCells=new Map();
+    let peak=0, target="";
+    for (const cell of all("#fig-1 [data-view]:not([hidden]) rect")) {
+      const text=cell.querySelector("title")?.textContent;
+      const match=text?.match(/^(\d{4}-\d\d-\d\d) · ([\d,]+) 条$/);
+      if(!match) continue;
+      const [,date,count]=match;
+      const n=Number(count.replace(/,/g,""));
+      if (!n) continue;
+      const key=date.slice(0,7);
+      if(!datedCells.has(key)) datedCells.set(key,[]);
+      datedCells.get(key).push({date,cell,count});
+      if (n>peak) {peak=n;target=key;}
+    }
+    monthChoice.closest(".calendar-choice").hidden=!datedCells.size;
+    monthChoice.replaceChildren(...Array.from(datedCells.keys(), k=>new Option(k.replace("-"," 年 ")+" 月",k)));
+    monthChoice.value=target;
+    showDays();
+  }
+  function markDay(date) {
+    const key=date.slice(0,7);
+    if(!datedCells.has(key)) return;
+    if(monthChoice.value!==key) {
+      monthChoice.value=key;
+      showDays();
+    }
+    for(const button of dayChoices.children)
+      button.setAttribute("aria-pressed",String(button.dataset.day===date));
+  }
+  monthChoice.addEventListener("change",()=>{
+    id("focus-day").hidden=true;
+    const label=document.querySelector("#fig-1 [data-view]:not([hidden]) .hint");
+    if(label) {label.replaceChildren();delete label.dataset.pinned;}
+    showDays();
+  });
+
+
+  const topics=id("threads");
+  if(topics) {
+    const {months,stories:refs,match}=JSON.parse(id("thread-data").content.textContent);
+    const motif=id("motif"),voice=id("voice"),result=id("thread-result");
+    const tally=(counts={},p)=>p ? (counts[p] || 0) : Object.values(counts).reduce((s,n)=>s+n,0);
+    const fmt=n=>n.toLocaleString("zh-CN");
+    const rate=({hits,total})=>total ? (hits*1000/total).toFixed(1) : "—";
+    function drawThread(){
+      const word=motif.value, p=voice.value, selected=year?.value || "all";
+      const byYear=selected==="all" && new Set(Object.keys(months).map(m=>m.slice(0,4))).size>1;
+      const buckets=new Map();
+      let hits=0,total=0;
+      for(const [m,row] of Object.entries(months)) {
+        if(selected!=="all" && !m.startsWith(selected+"-")) continue;
+        const key=byYear ? m.slice(0,4) : m;
+        if(!buckets.has(key)) buckets.set(key,{total:0,hits:0});
+        const b=buckets.get(key);
+        const mentions=tally(row.hits[word],p), messages=tally(row.by,p);
+        b.hits+=mentions;
+        b.total+=messages;
+        hits+=mentions;
+        total+=messages;
+      }
+      result.querySelector("p").textContent=total
+        ? match[word]+" · "+fmt(total)+" 条文字里有 "+fmt(hits)+" 条"
+        : "这位发言人在所选时段没有记录";
+      const max=Math.max(...Array.from(buckets.values(),v=>v.total ? v.hits/v.total : 0)) || 1;
+      const bars=result.querySelector(".thread-chart"),paths=result.querySelector(".thread-paths");
+      const related=new Map();
+      for (const [k,day,person,number] of refs) {
+        if (word!==k || (p && person!==p) || (selected!=="all" && !day.startsWith(selected+"-"))) continue;
+        const label=byYear ? day.slice(0,4) : day.slice(0,7);
+        if (!related.has(label)) related.set(label,new Map());
+        if (!related.get(label).has(number)) related.get(label).set(number,day);
+      }
+      function showStories(key) {
+        const entries=new Map();
+        for(const [period,stories] of related) {
+          if (key && key!==period) continue;
+          for(const [number,day] of stories) if(!entries.has(number)) entries.set(number,day);
+        }
+        paths.replaceChildren();
+        if (key) {
+          const reset=document.createElement("button");
+          reset.type="button";
+          reset.textContent="查看各期故事";
+          reset.addEventListener("click",()=>showStories(""));
+          paths.append(reset);
+        }
+        for (const [number,day] of entries) {
+          const link=document.createElement("a");
+          link.href="#story-"+number;
+          link.dataset.when=day;
+          link.textContent=id("story-"+number).querySelector("h3").textContent+"　↗";
+          paths.append(link);
+        }
+        for (const btn of all("button",bars))
+          btn.setAttribute("aria-pressed", String(btn.dataset.period===key));
+      }
+      bars.replaceChildren();
+      for(const [key,value] of buckets) {
+        const clickable=related.has(key);
+        const row=document.createElement(clickable ? "button" : "div");
+        row.className="thread-row";
+        if(clickable) {
+          row.type="button";
+          row.dataset.period=key;
+          row.addEventListener("click",()=>showStories(row.getAttribute("aria-pressed")==="true" ? "" : key));
+        }
+        const when=document.createElement("span");
+        when.textContent=key.replace("-",".")+(clickable ? " ↗" : "");
+        const bar=document.createElement("i");
+        bar.style.setProperty("--portion",(value.total ? 100*value.hits/value.total/max : 0)+"%");
+        const n=document.createElement("b");
+        n.textContent=rate(value);
+        const count=document.createElement("small");
+        count.textContent=value.total ? fmt(value.hits)+" / "+fmt(value.total) : "无记录";
+        row.append(when,bar,n,count);
+        bars.append(row);
+      }
+      showStories("");
+    }
+    for(const input of [motif,voice]) input?.addEventListener("change",drawThread);
+    topics.addEventListener("scope-change",drawThread);
+  }
+
   refresh();
 })();

@@ -26,9 +26,28 @@ python3 "$TOOL" scenes "$SOURCE" --config "$BOOK" --similar 22 --limit 5 --show-
 
 `--positions` 一次接受 1 到 30 个消息位置，返回去重后的完整片段，按时间排序。它不能和人名或翻页游标合用，不代表已通读。顺序阅读的下一批给 `read` 加 `--after N`，N 取上一批返回的 `next_after`，为空即读完所选范围。按人过滤仍保留同段其他人的发言。没有过滤器时可把所有批次的消息数与 `leads.summary.messages` 对齐。片段按跨日、停顿至少半小时、最多 24 条切分。引用可能指向前一段，用 `--at` 另找原句。`--one-per-year` 仍受 `--limit` 限制。若已有获准在本地使用的兼容 ONNX 权重，可给 `prepare`、`--query` 或 `--similar` 加 `--model-dir`。[检索细节](../docs/reading.md)
 
+## 长记录要追到哪里
+
+面对几十万条记录，先把 `leads.json` 当索引读。按需提取一个年份或一个人的条目，不把整份索引塞进对话。年度概览和聚类样本里很容易漏掉平常日子。按人物、时间和同一件事分别走一遍，再回读相邻材料。
+
+```sh
+python3 "$TOOL" read "$SOURCE" --config "$BOOK" --highlights 2024 --limit 4 --show-text
+python3 "$TOOL" read "$SOURCE" --config "$BOOK" --track 1 --person P2 --limit 4 --show-text
+python3 "$TOOL" read "$SOURCE" --config "$BOOK" --positions 22 38 --context --show-text
+```
+
+- **按月补读。** `months` 每月最多给六个片段，尽量分散在不同日子。留意跨日引用 `revisit`、来回发言 `turns`、多次引用 `most_links`、多人同场 `together`、常见长度 `typical` 和短对话 `quiet`。`earlier` 是片段所引的最早位置。`--highlights` 只返回该年入选的片段，单人独白可能缺席。另沿 `speakers` 补回没有被挑中的人。没有候选的月份仍可按顺序回读。
+- **按说法追踪。** 在书稿中写好 `terms` 后，`--track 1` 跟踪第一个词，`matches` 给出命中位置，使用和出图相同的匹配规则。叠加 `--person P2` 要求命中者是 P2，保留该段其他人的上下文。沿线索找词出现之前、换了说法之后的聊天，`scenes --similar` 可补相关场景。
+- **按前后文核对。** `--positions` 额外给出 `intervals`，按去重后的时间顺序列出指定位置之间相隔的秒数和日期差。两句间若有其他消息，不能直接写成回复速度。加 `--context` 时最多给十个位置，自动带上前后各一个片段。有时相邻片段相隔几个月，核对实际日期再写。授权读取整段上下文时才用。
+- 上述三种模式互斥。前两种可用 `--after` 分页。读完候选只说明选读完成。若要逐条通读，另用不带过滤的 `read` 从头读到末尾。
+
 ## 写进书稿
 
 直接编辑 `prepare` 创建的 `book.json`，不要照抄另一份文件的指纹或行号。`title` 建议 4 至 12 字，`subtitle` 放一个能在文中找到的细节。`aliases` 让每个编号对应不同称呼，`terms` 可留空，图中只展示前六个。词默认按包含统计。只在单独出现时有意义的短句、暗号或标点也放进 `exact_terms`，例如 `"terms":["出发","!"],"exact_terms":["!"]`。不准摘录时，不把原句拿来当标题、图注或暗号。用读者认得的具体事物命名篇章，避免模板评语、角色标签、情绪打分和一律上扬的结尾。
+
+以 `verify` 返回的 `term_audit` 逐项检查，`index` 对应 `terms` 中从 1 开始的序号。`whole` 是单独成条，`inside` 是嵌在别的文字里，`skipped` 是因匹配规则被跳过的条数。`only_within` 给出只因另一个更长选词而命中的数量，以该长词的序号为键。各项可能重叠，不能相加。用 `check_positions` 回读几个命中样本，特别留意单字、同音和否定句。
+
+例如想找修车时的“车”，却命中了“火车”。可把 `"term_exclusions":{"车":["火车"]}` 写入书稿。这样“火车来了”不算，“下火车去修车”仍记一条。排除词不自动显示在成品中。词语含义模糊就改用更具体的词或删掉。不让读者看到的短语不要放进 `terms`。
 
 下面是一篇独立的 `readings` 元素，仅与虚构的 [堤岸对话](../chat_yearbook/samples/duo.jsonl) 对应。
 
@@ -58,4 +77,4 @@ python3 "$TOOL" scenes "$SOURCE" --config "$BOOK" --similar 22 --limit 5 --show-
 
 ## 复核
 
-`verify --show-text` 会一次输出本书所有篇章、证据和展示标记。仅在已授权且篇幅允许时用。长书逐篇按 `lines` 用 `scenes --at` 校读。核对原句前后、谁先提出、谁实际做了、是否存在否定或玩笑。删除没有依据的动作和因果。章节少时宁可交一册短书。多年的材料要看 `year_pieces` 和 `cross_year_pieces`。年份碰巧在一篇中提到，不等于认真写过那一年。`single_day_portraits` 标记主角仅一天有证据的小传，`unwritten_pairs` 列出已写小传但尚未合写的组合。检查是否还有材料，缺少依据就不写。记录覆盖和局限放进交付说明，书页只留故事。
+`verify --show-text` 会一次输出本书所有篇章、证据和展示标记。仅在已授权且篇幅允许时用。长书逐篇按 `lines` 用 `scenes --at` 校读。核对原句前后、谁先提出、谁实际做了、是否存在否定或玩笑。删除没有依据的动作和因果。章节少时宁可交一册短书。多年的材料要看 `year_pieces` 和 `cross_year_pieces`。检查 `months_without_evidence` 中的空白区间，有必要再补读。没有必要为每个月凑一段。年份碰巧在一篇中提到，不等于认真写过那一年。`single_day_portraits` 标记主角仅一天有证据的小传，`unwritten_pairs` 列出已写小传但尚未合写的组合。检查是否还有材料，缺少依据就不写。记录覆盖和局限放进交付说明，书页只留故事。

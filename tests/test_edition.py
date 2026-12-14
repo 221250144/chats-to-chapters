@@ -106,6 +106,70 @@ class EditionTests(unittest.TestCase):
             self.assertNotIn(self.tx.digest, with_text)
         self.assertFalse((self.tmp / "with" / "book.json").exists())
 
+    def test_html_only_quote_delivery(self):
+        cfg = edition_draft(self.tx)
+        cfg["readings"] = [dict(title="甲", body="乙", lines=[1, 2, 3, 4], quotes=[1, 3, 4])]
+        book = self.tmp / "notes.json"
+        book.write_text(json.dumps(cfg), encoding="utf-8")
+        dest = self.tmp / "html"
+        out = run("build", self.source, "--config", book, "--html-quotes", "-o", dest)
+        self.assertEqual((out["included_quotes"], out["markdown_quotes"]), (3, 0))
+        plain = self.tmp / "plain"
+        compose(self.tx, plain, config=cfg)
+        self.assertEqual((dest / "report.md").read_bytes(), (plain / "report.md").read_bytes())
+        page = (dest / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count("<blockquote>"), 3)
+        self.assertNotIn(self.tx.messages[1].text, page)
+        self.assertIn(self.tx.messages[2].text, page)
+        with self.assertRaises(InputError):
+            compose(self.tx, self.tmp / "bad", config=cfg, include_quotes=True, html_quotes=True)
+
+    def test_scoped_track_highlights_and_intervals(self):
+        cfg = dict(edition_draft(self.tx), terms=["相机"], since="2024-01-01")
+        book = self.tmp / "b.json"
+        book.write_text(json.dumps(cfg), encoding="utf-8")
+        args = ["read", self.source, "--config", book]
+        track = run(*args, "--track", 1, "--limit", 1)
+        seen = []
+        while True:
+            self.assertNotIn("相机", str(track))
+            for scene in track["passages"]:
+                seen.extend(scene["matches"])
+            if track["next_after"] is None:
+                break
+            track = run(*args, "--track", 1, "--limit", 1, "--after", track["next_after"])
+        self.assertEqual(
+            seen, [m.pos for m in self.tx.messages if m.at.year >= 2024 and "相机" in m.text]
+        )
+        self.assertGreaterEqual(len(seen), 2)
+        first = seen[0]
+        context = run(*args, "--positions", first, seen[-1], "--context")
+        self.assertTrue(
+            all(m["time"][:4] >= "2024" for p in context["passages"] for m in p["lines"])
+        )
+        expected = (
+            self.tx.messages[seen[-1] - 1].at - self.tx.messages[first - 1].at
+        ).total_seconds()
+        self.assertEqual(context["intervals"][0]["seconds"], expected)
+        highlights = run(*args, "--highlights", "2024")
+        self.assertTrue(highlights["passages"])
+        self.assertTrue(
+            all(m["time"].startswith("2024-") for p in highlights["passages"] for m in p["lines"])
+        )
+        for bad in [
+            ("--highlights", "2023"),
+            ("--highlights", "2024", "--person", "P2"),
+            ("--track", 0),
+            ("--track", 1, "--positions", first),
+            ("--track", 2),
+            ("--context",),
+        ]:
+            run(*args, *bad, error=True)
+        run("read", self.source, "--track", 1, error=True)
+        report = run("verify", self.source, "--config", book)
+        self.assertEqual(report["term_audit"][0]["hits"], len(seen))
+        self.assertNotIn("相机", str(report))
+
     def test_invalid_passages(self):
         for fields in (
             {"kind": "year", "lines": [1, 22]},

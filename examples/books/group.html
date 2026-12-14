@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-StCuK+bbukKkue4ogDWjFSfcgR2tmMS/JatAX9dhigc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-pXejJwC1gdRZBzdgXVz8r+BSA3rbiwkr/KryiUk/D/Y='; base-uri 'none'; form-action 'none'">
 <title>旧书摊的三个春天 · 聊以成书</title><style>* {box-sizing:border-box}
 [hidden] {display:none!important}
 :root {
@@ -232,7 +232,34 @@ body.reading {overflow:hidden}
   .pick-dates input {display:block;width:100%;padding:6px 2px;font-size:14px}
   .period-card b {font-size:20px}
   .period-card p {font-size:13px}
-}</style></head>
+}
+.beat:focus {outline:none;border-left:3px solid var(--accent);padding-left:15px}
+.calendar-choice,.thread-picks {display:flex;align-items:center;gap:14px 25px;flex-wrap:wrap;margin:21px 0}
+.calendar-choice label,.thread-picks label {display:flex;gap:12px;align-items:center;color:var(--soft);font-size:15px}
+.calendar-choice label {white-space:nowrap}
+.thread-picks select {max-width:min(56vw,360px)}
+#calendar-days {display:flex;gap:6px;flex-wrap:wrap}
+#calendar-days button {border:1px solid var(--rule);font-size:14px;line-height:42px;min-width:44px}
+#calendar-days button[aria-pressed=true] {background:var(--accent);color:var(--paper)}
+#thread-result>p {color:var(--soft);font-size:15px}
+.thread-chart {margin:13px 0 20px}
+.thread-row {display:grid;width:100%;align-items:center;padding:10px 0;grid-template-columns:6em minmax(35px,1fr) 5em 10em;gap:16px;line-height:1.6;
+   border-bottom:1px solid var(--rule);text-align:left;cursor:auto}
+.thread-row i {display:block;height:10px;background:linear-gradient(to right,var(--accent) var(--portion),var(--pale) var(--portion))}
+button.thread-row {cursor:pointer}
+.thread-row b,.thread-row small {text-align:right}
+.thread-row b {font:20px var(--roman);color:var(--accent)}
+.thread-row small {color:var(--soft);font-size:14px}
+.thread-row[aria-pressed=true] {background:var(--pale)}
+.thread-paths {display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--accent);font-size:15px}
+.thread-paths button {color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){
+  .thread-row {font-size:14px;gap:0 10px;grid-template-columns:6em minmax(30px,1fr) 4.4em}
+  .thread-row b {font-size:18px}
+  .thread-row small {grid-column:2/4;font-size:12px}
+  .calendar-choice label,.thread-picks label {font-size:14px}
+}
+@media print {.calendar-choice,.thread-paths,#focus-day {display:none}}</style></head>
 <body class="group" id="top">
 <div class="bar"><nav class="wrap" aria-label="章节"><a class="brand" href="#top">聊以成书</a>
 <a href="#stories">故事</a><a href="#people">人物</a><a href="#compare">对照</a><a href="#figures">九图</a><select id="year" aria-label="所读年份"><option value="all">全部年份</option><option value="2023">2023 年</option><option value="2024">2024 年</option><option value="2025">2025 年</option></select></nav></div>
@@ -297,7 +324,7 @@ body.reading {overflow:hidden}
         <article class="story" id="story-1" data-kind="change"
         data-dates="2024-10-20 2025-03-06" data-years="2024 2025" data-people="P3 P1 P4 P2">
         <aside><span class="order">01</span><b>变化</b><time>2024.10.20 — 2025.03.06</time></aside>
-        <section><h3>从卖书到换书</h3><p>摊位上多出一只箱子，起因是有人来换书。</p><div class="beat"><time>2024.10.20</time><p>潮汐把问题带回来，松子留出一箱书试试。芦苇要去做牌，海盐连牌子上写什么都想好了。</p></div><div class="excerpt"><blockquote><div><b class="c2">潮汐</b><time>14:10:00</time></div><p>今天有人只想换书，可以换吗</p></blockquote><blockquote><div><b class="c0">松子</b><time>14:10:03</time></div><p>可以先试一箱</p></blockquote><blockquote><div><b class="c3">芦苇</b><time>14:11:14</time></div><p>我这就去做个换书牌</p></blockquote><blockquote><div><b class="c1">海盐</b><time>14:12:32</time></div><p>牌子上写清楚一本换一本</p></blockquote></div><div class="beat"><time>2025.03.06</time><p>等到第三年春天再碰头，潮汐带回来的消息够把一天排满。</p></div><div class="excerpt"><blockquote><div><b class="c2">潮汐</b><time>19:40:00</time></div><p>上次换书的箱子满了，干脆专门开一天吧</p></blockquote></div><a class="to-chart" data-plate="1" href="#fig-1">图 01　↗</a></section></article><article class="story" id="story-2" data-kind="year"
+        <section><h3>从卖书到换书</h3><p>摊位上多出一只箱子，起因是有人来换书。</p><div class="beat" data-scene="2024-10-20"><time>2024.10.20</time><p>潮汐把问题带回来，松子留出一箱书试试。芦苇要去做牌，海盐连牌子上写什么都想好了。</p></div><div class="excerpt"><blockquote><div><b class="c2">潮汐</b><time>14:10:00</time></div><p>今天有人只想换书，可以换吗</p></blockquote><blockquote><div><b class="c0">松子</b><time>14:10:03</time></div><p>可以先试一箱</p></blockquote><blockquote><div><b class="c3">芦苇</b><time>14:11:14</time></div><p>我这就去做个换书牌</p></blockquote><blockquote><div><b class="c1">海盐</b><time>14:12:32</time></div><p>牌子上写清楚一本换一本</p></blockquote></div><div class="beat" data-scene="2025-03-06"><time>2025.03.06</time><p>等到第三年春天再碰头，潮汐带回来的消息够把一天排满。</p></div><div class="excerpt"><blockquote><div><b class="c2">潮汐</b><time>19:40:00</time></div><p>上次换书的箱子满了，干脆专门开一天吧</p></blockquote></div><a class="to-chart" data-plate="1" href="#fig-1">图 01　↗</a></section></article><article class="story" id="story-2" data-kind="year"
         data-dates="2023-04-08" data-years="2023" data-people="P2 P3 P4 P1">
         <aside><span class="order">02</span><b>年记</b><time>2023.04.08</time></aside>
         <section><h3>第一天的风</h3><p>夹子在开张前就派上了用场。潮汐怕价签飞走，芦苇刚好带了一把。海盐一口报出需要四个，松子随后宣布开张。</p><div class="excerpt"><div class="stamp">2023.04.08</div><blockquote><div><b class="c2">潮汐</b><time>08:11:07</time></div><p>风有点大，价签会飞</p></blockquote><blockquote><div><b class="c3">芦苇</b><time>08:12:23</time></div><p>我还带了一把夹子</p></blockquote><blockquote><div><b class="c1">海盐</b><time>08:13:02</time></div><p>救场了，拿四个过来吧</p></blockquote><blockquote><div><b class="c0">松子</b><time>08:13:10</time></div><p>现在开张！</p></blockquote></div><a class="to-chart" data-plate="3" href="#fig-3">图 03　↗</a></section></article><article class="story" id="story-3" data-kind="year"
@@ -321,7 +348,7 @@ body.reading {overflow:hidden}
         <section><h3>芦苇常把东西带到场</h3><p>帐篷布、夹子、换书牌和大箱子，都在名字后面出现过。也有忘记的时候，芦苇换掉一本书，自己漏填了一格。</p><div class="excerpt"><div class="stamp">2023.04.02</div><blockquote><div><b class="c3">芦苇</b><time>19:12:04</time></div><p>我有一块闲着的帐篷布</p></blockquote><div class="stamp">2023.04.08</div><blockquote><div><b class="c3">芦苇</b><time>08:12:23</time></div><p>我还带了一把夹子</p></blockquote><div class="stamp">2024.10.20</div><blockquote><div><b class="c3">芦苇</b><time>14:11:14</time></div><p>我这就去做个换书牌</p></blockquote><div class="stamp">2025.05.17</div><blockquote><div><b class="c3">芦苇</b><time>16:04:26</time></div><p>第十本是我换的，忘了填</p></blockquote></div></section></article><article class="story" id="story-9" data-kind="pair"
         data-dates="2023-04-08 2024-06-05 2025-03-06" data-years="2023 2024 2025" data-people="P2 P3">
         <aside><span class="order">09</span><b>两人之间　/　海盐 · 潮汐</b><time>2023.04.08 — 2025.03.06</time></aside>
-        <section><h3>交接表上的来回</h3><p>这两个人，轮流指出一张表还缺什么。</p><div class="beat"><time>2023.04.08</time><p>最初海盐报出摊位的位置，潮汐随即想到了风里的价签。</p></div><div class="beat"><time>2024.06.05</time><p>海盐印出一张表。潮汐刚问起退书，海盐就答应再添一列。</p></div><div class="excerpt"><blockquote><div><b class="c1">海盐</b><time>22:02:00</time></div><p>打了张新的交接表</p></blockquote><blockquote><div><b class="c2">潮汐</b><time>22:03:18</time></div><p>有退书的位置吗</p></blockquote><blockquote><div><b class="c1">海盐</b><time>22:03:53</time></div><p>漏了，加一列</p></blockquote></div><div class="beat"><time>2025.03.06</time><p>隔年是海盐先看出了缺口。潮汐那边，笔已经动过了。</p></div><div class="excerpt"><blockquote><div><b class="c1">海盐</b><time>19:41:20</time></div><p>交接表也得改，不能只记卖出去的</p></blockquote><blockquote><div><b class="c2">潮汐</b><time>19:42:26</time></div><p>我画了个交换栏，等会发过来</p></blockquote></div><a class="to-chart" data-plate="5" href="#fig-5">图 05　↗</a></section></article><article class="story" id="story-10" data-kind="pair"
+        <section><h3>交接表上的来回</h3><p>这两个人，轮流指出一张表还缺什么。</p><div class="beat" data-scene="2023-04-08"><time>2023.04.08</time><p>最初海盐报出摊位的位置，潮汐随即想到了风里的价签。</p></div><div class="beat" data-scene="2024-06-05"><time>2024.06.05</time><p>海盐印出一张表。潮汐刚问起退书，海盐就答应再添一列。</p></div><div class="excerpt"><blockquote><div><b class="c1">海盐</b><time>22:02:00</time></div><p>打了张新的交接表</p></blockquote><blockquote><div><b class="c2">潮汐</b><time>22:03:18</time></div><p>有退书的位置吗</p></blockquote><blockquote><div><b class="c1">海盐</b><time>22:03:53</time></div><p>漏了，加一列</p></blockquote></div><div class="beat" data-scene="2025-03-06"><time>2025.03.06</time><p>隔年是海盐先看出了缺口。潮汐那边，笔已经动过了。</p></div><div class="excerpt"><blockquote><div><b class="c1">海盐</b><time>19:41:20</time></div><p>交接表也得改，不能只记卖出去的</p></blockquote><blockquote><div><b class="c2">潮汐</b><time>19:42:26</time></div><p>我画了个交换栏，等会发过来</p></blockquote></div><a class="to-chart" data-plate="5" href="#fig-5">图 05　↗</a></section></article><article class="story" id="story-10" data-kind="pair"
         data-dates="2023-04-02 2024-06-05" data-years="2023 2024" data-people="P1 P4">
         <aside><span class="order">10</span><b>两人之间　/　松子 · 芦苇</b><time>2023.04.02 — 2024.06.05</time></aside>
         <section><h3>摊位有了屋顶</h3><p>芦苇说有帐篷布，松子立刻把它叫作屋顶。到了第二年，松子担心交接表写不下，还是芦苇提醒松子，纸有两面。</p><div class="excerpt"><div class="stamp">2023.04.02</div><blockquote><div><b class="c3">芦苇</b><time>19:12:04</time></div><p>我有一块闲着的帐篷布</p></blockquote><blockquote><div><b class="c0">松子</b><time>19:12:25</time></div><p>这下摊位有屋顶了</p></blockquote><div class="stamp">2024.06.05</div><blockquote><div><b class="c0">松子</b><time>22:04:36</time></div><p>新增一列会不会写不下</p></blockquote><blockquote><div><b class="c3">芦苇</b><time>22:05:21</time></div><p>纸翻过来还有一面</p></blockquote></div><a class="to-chart" data-plate="6" href="#fig-6">图 06　↗</a></section></article><article class="story" id="story-11" data-kind="pair"
@@ -384,7 +411,13 @@ body.reading {overflow:hidden}
                 <output class="month-value"></output><p><strong>19</strong> 条文字 · 4 天 · 开场 4 次</p></div></div><div class="comparison"><select aria-label="对比年份 B"><option value="2023">2023 年</option><option value="2024">2024 年</option><option selected value="2025">2025 年</option></select><div data-compare-year="2023" hidden><div class="mini"><b>2023</b><span title="2023 年 1 月 · 0 条" aria-label="2023 年 1 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>1</small></span><span title="2023 年 2 月 · 0 条" aria-label="2023 年 2 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>2</small></span><span title="2023 年 3 月 · 0 条" aria-label="2023 年 3 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>3</small></span><span title="2023 年 4 月 · 17 条" aria-label="2023 年 4 月 · 17 条" style="--h:100.000%" tabindex="0"><i></i><small>4</small></span><span title="2023 年 5 月 · 0 条" aria-label="2023 年 5 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>5</small></span><span title="2023 年 6 月 · 0 条" aria-label="2023 年 6 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>6</small></span><span title="2023 年 7 月 · 0 条" aria-label="2023 年 7 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>7</small></span><span title="2023 年 8 月 · 0 条" aria-label="2023 年 8 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>8</small></span><span title="2023 年 9 月 · 4 条" aria-label="2023 年 9 月 · 4 条" style="--h:23.529%" tabindex="0"><i></i><small>9</small></span><span title="2023 年 10 月 · 0 条" aria-label="2023 年 10 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>10</small></span><span title="2023 年 11 月 · 0 条" aria-label="2023 年 11 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>11</small></span><span title="2023 年 12 月 · 0 条" aria-label="2023 年 12 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>12</small></span></div>
                 <output class="month-value"></output><p><strong>21</strong> 条文字 · 4 天 · 开场 5 次</p></div><div data-compare-year="2024" hidden><div class="mini"><b>2024</b><span title="2024 年 1 月 · 0 条" aria-label="2024 年 1 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>1</small></span><span title="2024 年 2 月 · 0 条" aria-label="2024 年 2 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>2</small></span><span title="2024 年 3 月 · 11 条" aria-label="2024 年 3 月 · 11 条" style="--h:64.706%" tabindex="0"><i></i><small>3</small></span><span title="2024 年 4 月 · 0 条" aria-label="2024 年 4 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>4</small></span><span title="2024 年 5 月 · 0 条" aria-label="2024 年 5 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>5</small></span><span title="2024 年 6 月 · 5 条" aria-label="2024 年 6 月 · 5 条" style="--h:29.412%" tabindex="0"><i></i><small>6</small></span><span title="2024 年 7 月 · 0 条" aria-label="2024 年 7 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>7</small></span><span title="2024 年 8 月 · 0 条" aria-label="2024 年 8 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>8</small></span><span title="2024 年 9 月 · 0 条" aria-label="2024 年 9 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>9</small></span><span title="2024 年 10 月 · 4 条" aria-label="2024 年 10 月 · 4 条" style="--h:23.529%" tabindex="0"><i></i><small>10</small></span><span title="2024 年 11 月 · 0 条" aria-label="2024 年 11 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>11</small></span><span title="2024 年 12 月 · 0 条" aria-label="2024 年 12 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>12</small></span></div>
                 <output class="month-value"></output><p><strong>20</strong> 条文字 · 4 天 · 开场 4 次</p></div><div data-compare-year="2025"><div class="mini"><b>2025</b><span title="2025 年 1 月 · 0 条" aria-label="2025 年 1 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>1</small></span><span title="2025 年 2 月 · 0 条" aria-label="2025 年 2 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>2</small></span><span title="2025 年 3 月 · 11 条" aria-label="2025 年 3 月 · 11 条" style="--h:64.706%" tabindex="0"><i></i><small>3</small></span><span title="2025 年 4 月 · 0 条" aria-label="2025 年 4 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>4</small></span><span title="2025 年 5 月 · 4 条" aria-label="2025 年 5 月 · 4 条" style="--h:23.529%" tabindex="0"><i></i><small>5</small></span><span title="2025 年 6 月 · 0 条" aria-label="2025 年 6 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>6</small></span><span title="2025 年 7 月 · 0 条" aria-label="2025 年 7 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>7</small></span><span title="2025 年 8 月 · 0 条" aria-label="2025 年 8 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>8</small></span><span title="2025 年 9 月 · 0 条" aria-label="2025 年 9 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>9</small></span><span title="2025 年 10 月 · 0 条" aria-label="2025 年 10 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>10</small></span><span title="2025 年 11 月 · 4 条" aria-label="2025 年 11 月 · 4 条" style="--h:23.529%" tabindex="0"><i></i><small>11</small></span><span title="2025 年 12 月 · 0 条" aria-label="2025 年 12 月 · 0 条" style="--h:0.000%" tabindex="0"><i></i><small>12</small></span></div>
-                <output class="month-value"></output><p><strong>19</strong> 条文字 · 4 天 · 开场 4 次</p></div></div></div></section><section id="range" class="chapter"><div class="heading">
+                <output class="month-value"></output><p><strong>19</strong> 条文字 · 4 天 · 开场 4 次</p></div></div></div></section><section id="threads" class="chapter"><div class="heading">
+    <h2>这些话，后来还说吗</h2><span>每千条文字中出现的条数</span></div>
+    <template id="thread-data">{"months":{"2023-04":{"by":{"P1":5,"P2":5,"P3":4,"P4":3},"hits":{"2":{"P1":1,"P2":1},"3":{"P4":1}}},"2023-09":{"by":{"P1":1,"P2":1,"P3":1,"P4":1},"hits":{}},"2024-03":{"by":{"P4":4,"P3":3,"P1":1,"P2":3},"hits":{"1":{"P2":1}}},"2024-06":{"by":{"P2":2,"P3":1,"P1":1,"P4":1},"hits":{"1":{"P2":1}}},"2024-10":{"by":{"P3":1,"P1":1,"P4":1,"P2":1},"hits":{"0":{"P3":1,"P4":1}}},"2025-03":{"by":{"P3":3,"P1":3,"P2":2,"P4":3},"hits":{"0":{"P3":1},"2":{"P1":1},"1":{"P2":1}}},"2025-05":{"by":{"P3":2,"P2":1,"P4":1},"hits":{"1":{"P2":1}}},"2025-11":{"by":{"P3":1,"P1":1,"P4":1,"P2":1},"hits":{"2":{"P1":1},"3":{"P4":1}}}},"stories":[["0","2024-10-20","P3",1],["0","2024-10-20","P4",1],["0","2025-03-06","P3",1],["2","2025-03-06","P1",1],["2","2023-04-08","P2",2],["3","2023-04-08","P4",2],["1","2025-05-17","P2",4],["0","2024-10-20","P3",5],["1","2024-03-10","P2",6],["1","2025-05-17","P2",6],["0","2024-10-20","P3",7],["1","2025-03-06","P2",7],["3","2023-04-08","P4",8],["0","2024-10-20","P4",8],["2","2023-04-08","P2",9],["1","2024-06-05","P2",9],["1","2025-03-06","P2",9],["2","2023-04-02","P1",10],["0","2024-10-20","P3",12],["0","2025-03-06","P3",12],["2","2025-03-06","P1",12],["3","2023-04-08","P4",13],["3","2025-11-01","P4",13],["3","2023-04-08","P4",14],["3","2025-11-01","P4",14]],"match":["含这个词","含这个词","含这个词","含这个词"]}</template>
+    <div class="thread-picks"><label>字眼<select id="motif"><option value="0">换书</option><option value="1">交接表</option><option value="2">摊位</option><option value="3">夹子</option></select></label>
+    <label>发言人<select id="voice"><option value="">所有人</option><option value="P1">松子</option><option value="P2">海盐</option><option value="P3">潮汐</option><option value="P4">芦苇</option></select></label></div>
+    <div id="thread-result" aria-live="polite"><p></p><div class="thread-chart"></div>
+    <div class="thread-paths"></div></div></section><section id="range" class="chapter"><div class="heading">
     <h2>单看这几天</h2><button type="button" id="peak-range">回到最热闹的时候</button></div>
     <template id="by-day">{"2023-04-02":5,"2023-04-04":4,"2023-04-08":8,"2023-09-01":4,"2024-03-08":6,"2024-03-10":5,"2024-06-05":5,"2024-10-20":4,"2025-03-06":6,"2025-03-08":5,"2025-05-17":4,"2025-11-01":4}</template><div class="pick-dates">
     <label>从<input id="from-day" type="date"></label><label>到<input id="to-day" type="date"></label></div>
@@ -2111,7 +2144,10 @@ body.reading {overflow:hidden}
 </svg>
 </div>
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 1 图">放大查阅　⤢</button></div>
-            </div><button id="focus-day" hidden>单看这一天　↗</button></figure><figure id="fig-2"><div data-view="all">
+            </div><div class="calendar-choice">
+    <label>按月查看<select id="calendar-month"></select></label>
+    <div id="calendar-days" role="group" aria-label="有记录的日期"></div></div>
+    <button id="focus-day" hidden>单看这一天　↗</button></figure><figure id="fig-2"><div data-view="all">
             <div class="caption"><h3>把日子一页页翻过</h3><strong>60 条</strong></div>
             <p>一共 8 个月有记录，2023.04 最多，有 17 条。</p><div class="plot" tabindex="0" aria-label="把日子一页页翻过"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 287" width="820" height="287" role="img" aria-label="每年的发言份额" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
 <title>每年的发言份额</title><rect width="100%" height="100%" fill="#fffcf6"/>
@@ -2169,22 +2205,22 @@ body.reading {overflow:hidden}
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
 <rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
-<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">松子</text>
+<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">海盐</text>
 <rect x="222.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
-<text x="241" y="120" fill="#192d35" font-size="15" text-anchor="start">海盐</text>
+<text x="241" y="120" fill="#192d35" font-size="15" text-anchor="start">潮汐</text>
 <rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#527aa2"></rect>
-<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">潮汐</text>
+<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">芦苇</text>
 <rect x="598.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#9369a6"></rect>
-<text x="617" y="120" fill="#192d35" font-size="15" text-anchor="start">芦苇</text>
+<text x="617" y="120" fill="#192d35" font-size="15" text-anchor="start">松子</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2023</text>
-<rect x="100.00" y="142.00" width="160.00" height="27.00" rx="0" fill="#23756b"><title>松子 · 6 条</title></rect>
+<rect x="100.00" y="142.00" width="160.00" height="27.00" rx="0" fill="#23756b"><title>海盐 · 6 条</title></rect>
 <text x="180" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="260.00" y="142.00" width="160.00" height="27.00" rx="0" fill="#c2594d"><title>海盐 · 6 条</title></rect>
-<text x="340" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="420.00" y="142.00" width="133.33" height="27.00" rx="0" fill="#527aa2"><title>潮汐 · 5 条</title></rect>
-<text x="486.667" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
-<rect x="553.33" y="142.00" width="106.67" height="27.00" rx="0" fill="#9369a6"><title>芦苇 · 4 条</title></rect>
-<text x="606.667" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
+<rect x="260.00" y="142.00" width="133.33" height="27.00" rx="0" fill="#c2594d"><title>潮汐 · 5 条</title></rect>
+<text x="326.667" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="393.33" y="142.00" width="106.67" height="27.00" rx="0" fill="#527aa2"><title>芦苇 · 4 条</title></rect>
+<text x="446.667" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
+<rect x="500.00" y="142.00" width="160.00" height="27.00" rx="0" fill="#9369a6"><title>松子 · 6 条</title></rect>
+<text x="580" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">21 条</text>
 </svg>
 </div>
@@ -2200,18 +2236,18 @@ body.reading {overflow:hidden}
 <rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
 <text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">海盐</text>
 <rect x="222.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
-<text x="241" y="120" fill="#192d35" font-size="15" text-anchor="start">芦苇</text>
+<text x="241" y="120" fill="#192d35" font-size="15" text-anchor="start">潮汐</text>
 <rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#527aa2"></rect>
-<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">潮汐</text>
+<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">芦苇</text>
 <rect x="598.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#9369a6"></rect>
 <text x="617" y="120" fill="#192d35" font-size="15" text-anchor="start">松子</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2024</text>
 <rect x="100.00" y="142.00" width="168.00" height="27.00" rx="0" fill="#23756b"><title>海盐 · 6 条</title></rect>
 <text x="184" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="268.00" y="142.00" width="168.00" height="27.00" rx="0" fill="#c2594d"><title>芦苇 · 6 条</title></rect>
-<text x="352" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="436.00" y="142.00" width="140.00" height="27.00" rx="0" fill="#527aa2"><title>潮汐 · 5 条</title></rect>
-<text x="506" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="268.00" y="142.00" width="140.00" height="27.00" rx="0" fill="#c2594d"><title>潮汐 · 5 条</title></rect>
+<text x="338" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="408.00" y="142.00" width="168.00" height="27.00" rx="0" fill="#527aa2"><title>芦苇 · 6 条</title></rect>
+<text x="492" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
 <rect x="576.00" y="142.00" width="84.00" height="27.00" rx="0" fill="#9369a6"><title>松子 · 3 条</title></rect>
 <text x="618" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">3</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">20 条</text>
@@ -2227,21 +2263,21 @@ body.reading {overflow:hidden}
 <text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">一行是一年，条宽按当年发言占比绘制。右侧是当年记录总数。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
 <rect x="34.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#23756b"></rect>
-<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">潮汐</text>
+<text x="53" y="120" fill="#192d35" font-size="15" text-anchor="start">海盐</text>
 <rect x="222.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#c2594d"></rect>
-<text x="241" y="120" fill="#192d35" font-size="15" text-anchor="start">芦苇</text>
+<text x="241" y="120" fill="#192d35" font-size="15" text-anchor="start">潮汐</text>
 <rect x="410.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#527aa2"></rect>
-<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">松子</text>
+<text x="429" y="120" fill="#192d35" font-size="15" text-anchor="start">芦苇</text>
 <rect x="598.00" y="108.00" width="12.00" height="12.00" rx="2" fill="#9369a6"></rect>
-<text x="617" y="120" fill="#192d35" font-size="15" text-anchor="start">海盐</text>
+<text x="617" y="120" fill="#192d35" font-size="15" text-anchor="start">松子</text>
 <text x="34" y="162" fill="#536971" font-size="16" text-anchor="start">2025</text>
-<rect x="100.00" y="142.00" width="176.84" height="27.00" rx="0" fill="#23756b"><title>潮汐 · 6 条</title></rect>
-<text x="188.421" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
-<rect x="276.84" y="142.00" width="147.37" height="27.00" rx="0" fill="#c2594d"><title>芦苇 · 5 条</title></rect>
-<text x="350.526" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
-<rect x="424.21" y="142.00" width="117.89" height="27.00" rx="0" fill="#527aa2"><title>松子 · 4 条</title></rect>
-<text x="483.158" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
-<rect x="542.11" y="142.00" width="117.89" height="27.00" rx="0" fill="#9369a6"><title>海盐 · 4 条</title></rect>
+<rect x="100.00" y="142.00" width="117.89" height="27.00" rx="0" fill="#23756b"><title>海盐 · 4 条</title></rect>
+<text x="158.947" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
+<rect x="217.89" y="142.00" width="176.84" height="27.00" rx="0" fill="#c2594d"><title>潮汐 · 6 条</title></rect>
+<text x="306.316" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">6</text>
+<rect x="394.74" y="142.00" width="147.37" height="27.00" rx="0" fill="#527aa2"><title>芦苇 · 5 条</title></rect>
+<text x="468.421" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="542.11" y="142.00" width="117.89" height="27.00" rx="0" fill="#9369a6"><title>松子 · 4 条</title></rect>
 <text x="601.053" y="161" fill="#fff" font-size="15" text-anchor="middle" font-weight="bold">4</text>
 <text x="786" y="162" fill="#192d35" font-size="16" text-anchor="end">19 条</text>
 </svg>
@@ -2249,149 +2285,161 @@ body.reading {overflow:hidden}
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 2 图">放大查阅　⤢</button></div>
             </div></figure><figure id="fig-3"><div data-view="all">
             <div class="caption"><h3>最热闹的一个小时</h3><strong>6 条</strong></div>
-            <p>从 2024.03.08 19:23:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="这一个小时，每五分钟" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
-<title>这一个小时，每五分钟</title><rect width="100%" height="100%" fill="#fffcf6"/>
+            <p>从 2024.03.08 19:23:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="前十二分钟的发言" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<title>前十二分钟的发言</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">03</text>
-<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">这一个小时，每五分钟</text>
-<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">时间从左侧起算。每根柱子是五分钟里的文字条数。</text>
+<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">前十二分钟的发言</text>
+<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">每根柱子代表一分钟。这一小时的文字都集中在这里。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="41.00" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:23 起 · 6 条</title></rect>
-<text x="65" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">6</text>
+<rect x="41.00" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:23 起 · 2 条</title></rect>
+<text x="65" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">2</text>
 <text x="65" y="319" fill="#536971" font-size="14" text-anchor="middle">19:23</text>
-<text x="127.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:28</text>
-<text x="190.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:33</text>
+<rect x="103.60" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:24 起 · 1 条</title></rect>
+<text x="127.6" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:24</text>
+<rect x="166.20" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:25 起 · 2 条</title></rect>
+<text x="190.2" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:25</text>
 <text x="252.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:38</text>
-<text x="315.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:43</text>
+<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:26</text>
+<rect x="291.40" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:27 起 · 1 条</title></rect>
+<text x="315.4" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:27</text>
 <text x="378" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:48</text>
+<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:28</text>
 <text x="440.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:53</text>
+<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:29</text>
 <text x="503.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:58</text>
+<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:30</text>
 <text x="565.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">20:03</text>
+<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:31</text>
 <text x="628.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">20:08</text>
+<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:32</text>
 <text x="691" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">20:13</text>
+<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">19:33</text>
 <text x="753.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">20:18</text>
+<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:34</text>
 <rect x="34.00" y="292.00" width="752.00" height="1.00" rx="0" fill="#536971"></rect>
 </svg>
 </div>
             <div class="view-controls"><a class="to-story" href="#story-2">第一天的风　↗</a><button type="button" class="expand" aria-label="放大第 3 图">放大查阅　⤢</button></div>
             </div><div data-view="2023" hidden>
             <div class="caption"><h3>最热闹的一个小时</h3><strong>5 条</strong></div>
-            <p>从 2023.04.02 19:09:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="这一个小时，每五分钟" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
-<title>这一个小时，每五分钟</title><rect width="100%" height="100%" fill="#fffcf6"/>
+            <p>从 2023.04.02 19:09:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="前十二分钟的发言" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<title>前十二分钟的发言</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">03</text>
-<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">这一个小时，每五分钟</text>
-<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">时间从左侧起算。每根柱子是五分钟里的文字条数。</text>
+<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">前十二分钟的发言</text>
+<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">每根柱子代表一分钟。这一小时的文字都集中在这里。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="41.00" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:09 起 · 5 条</title></rect>
-<text x="65" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="41.00" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:09 起 · 1 条</title></rect>
+<text x="65" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
 <text x="65" y="319" fill="#536971" font-size="14" text-anchor="middle">19:09</text>
-<text x="127.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:14</text>
-<text x="190.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:19</text>
-<text x="252.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:24</text>
+<rect x="103.60" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:10 起 · 1 条</title></rect>
+<text x="127.6" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:10</text>
+<rect x="166.20" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:11 起 · 1 条</title></rect>
+<text x="190.2" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:11</text>
+<rect x="228.80" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:12 起 · 2 条</title></rect>
+<text x="252.8" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:12</text>
 <text x="315.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:29</text>
+<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:13</text>
 <text x="378" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:34</text>
+<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:14</text>
 <text x="440.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:39</text>
+<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:15</text>
 <text x="503.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:44</text>
+<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:16</text>
 <text x="565.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:49</text>
+<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:17</text>
 <text x="628.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:54</text>
+<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:18</text>
 <text x="691" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">19:59</text>
+<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">19:19</text>
 <text x="753.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">20:04</text>
+<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:20</text>
 <rect x="34.00" y="292.00" width="752.00" height="1.00" rx="0" fill="#536971"></rect>
 </svg>
 </div>
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 3 图">放大查阅　⤢</button></div>
             </div><div data-view="2024" hidden>
             <div class="caption"><h3>最热闹的一个小时</h3><strong>6 条</strong></div>
-            <p>从 2024.03.08 19:23:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="这一个小时，每五分钟" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
-<title>这一个小时，每五分钟</title><rect width="100%" height="100%" fill="#fffcf6"/>
+            <p>从 2024.03.08 19:23:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="前十二分钟的发言" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<title>前十二分钟的发言</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">03</text>
-<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">这一个小时，每五分钟</text>
-<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">时间从左侧起算。每根柱子是五分钟里的文字条数。</text>
+<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">前十二分钟的发言</text>
+<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">每根柱子代表一分钟。这一小时的文字都集中在这里。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="41.00" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:23 起 · 6 条</title></rect>
-<text x="65" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">6</text>
+<rect x="41.00" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:23 起 · 2 条</title></rect>
+<text x="65" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">2</text>
 <text x="65" y="319" fill="#536971" font-size="14" text-anchor="middle">19:23</text>
-<text x="127.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:28</text>
-<text x="190.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:33</text>
+<rect x="103.60" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:24 起 · 1 条</title></rect>
+<text x="127.6" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:24</text>
+<rect x="166.20" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:25 起 · 2 条</title></rect>
+<text x="190.2" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:25</text>
 <text x="252.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:38</text>
-<text x="315.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:43</text>
+<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:26</text>
+<rect x="291.40" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:27 起 · 1 条</title></rect>
+<text x="315.4" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:27</text>
 <text x="378" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:48</text>
+<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:28</text>
 <text x="440.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:53</text>
+<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:29</text>
 <text x="503.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:58</text>
+<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:30</text>
 <text x="565.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">20:03</text>
+<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:31</text>
 <text x="628.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">20:08</text>
+<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:32</text>
 <text x="691" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">20:13</text>
+<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">19:33</text>
 <text x="753.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">20:18</text>
+<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:34</text>
 <rect x="34.00" y="292.00" width="752.00" height="1.00" rx="0" fill="#536971"></rect>
 </svg>
 </div>
             <div class="view-controls"><button type="button" class="expand" aria-label="放大第 3 图">放大查阅　⤢</button></div>
             </div><div data-view="2025" hidden>
             <div class="caption"><h3>最热闹的一个小时</h3><strong>6 条</strong></div>
-            <p>从 2025.03.06 19:40:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="这一个小时，每五分钟" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
-<title>这一个小时，每五分钟</title><rect width="100%" height="100%" fill="#fffcf6"/>
+            <p>从 2025.03.06 19:40:00 开始的一小时里，有 4 位成员说过话。</p><div class="plot" tabindex="0" aria-label="最热闹的一个小时"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img" aria-label="前十二分钟的发言" font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif">
+<title>前十二分钟的发言</title><rect width="100%" height="100%" fill="#fffcf6"/>
 <text x="34" y="39" fill="#23756b" font-size="17" text-anchor="start" font-weight="bold">03</text>
-<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">这一个小时，每五分钟</text>
-<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">时间从左侧起算。每根柱子是五分钟里的文字条数。</text>
+<text x="82" y="40" fill="#192d35" font-size="23" text-anchor="start" font-weight="bold">前十二分钟的发言</text>
+<text x="34" y="70" fill="#536971" font-size="15" text-anchor="start">每根柱子代表一分钟。这一小时的文字都集中在这里。</text>
 <rect x="34.00" y="86.00" width="752.00" height="1.00" rx="0" fill="#e2e7e5"></rect>
-<rect x="41.00" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:40 起 · 5 条</title></rect>
-<text x="65" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">5</text>
+<rect x="41.00" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:40 起 · 1 条</title></rect>
+<text x="65" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
 <text x="65" y="319" fill="#536971" font-size="14" text-anchor="middle">19:40</text>
-<rect x="103.60" y="261.60" width="48.00" height="30.40" rx="3" fill="#9bbfbb"><title>19:45 起 · 1 条</title></rect>
-<text x="127.6" y="252.6" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
-<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:45</text>
-<text x="190.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:50</text>
-<text x="252.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:55</text>
+<rect x="103.60" y="140.00" width="48.00" height="152.00" rx="3" fill="#23756b"><title>19:41 起 · 2 条</title></rect>
+<text x="127.6" y="131" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">2</text>
+<text x="127.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:41</text>
+<rect x="166.20" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:42 起 · 1 条</title></rect>
+<text x="190.2" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="190.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:42</text>
+<rect x="228.80" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:43 起 · 1 条</title></rect>
+<text x="252.8" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="252.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:43</text>
 <text x="315.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">20:00</text>
-<text x="378" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">20:05</text>
+<text x="315.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:44</text>
+<rect x="354.00" y="216.00" width="48.00" height="76.00" rx="3" fill="#9bbfbb"><title>19:45 起 · 1 条</title></rect>
+<text x="378" y="207" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">1</text>
+<text x="378" y="319" fill="#536971" font-size="14" text-anchor="middle">19:45</text>
 <text x="440.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">20:10</text>
+<text x="440.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:46</text>
 <text x="503.2" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">20:15</text>
+<text x="503.2" y="319" fill="#536971" font-size="14" text-anchor="middle">19:47</text>
 <text x="565.8" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">20:20</text>
+<text x="565.8" y="319" fill="#536971" font-size="14" text-anchor="middle">19:48</text>
 <text x="628.4" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">20:25</text>
+<text x="628.4" y="319" fill="#536971" font-size="14" text-anchor="middle">19:49</text>
 <text x="691" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">20:30</text>
+<text x="691" y="319" fill="#536971" font-size="14" text-anchor="middle">19:50</text>
 <text x="753.6" y="283" fill="#23756b" font-size="15" text-anchor="middle" font-weight="bold">0</text>
-<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">20:35</text>
+<text x="753.6" y="319" fill="#536971" font-size="14" text-anchor="middle">19:51</text>
 <rect x="34.00" y="292.00" width="752.00" height="1.00" rx="0" fill="#536971"></rect>
 </svg>
 </div>
@@ -3315,6 +3363,7 @@ body.reading {overflow:hidden}
     if (id("empty")) id("empty").hidden = count > 0;
   }
 
+  let currentScope="";
   function refresh() {
     const selected = year?.value || "all";
     if (id("range") && id("range").dataset.current !== selected) {
@@ -3323,6 +3372,15 @@ body.reading {overflow:hidden}
       id("range").dispatchEvent(new Event("scope-change"));
     }
     for (const panel of all("[data-view]")) panel.hidden = panel.dataset.view !== selected;
+    if (currentScope!==selected) {
+      currentScope=selected;
+      showMonths();
+      topics?.dispatchEvent(new Event("scope-change"));
+      for (const label of all("#fig-1 .hint")) {
+        delete label.dataset.pinned;
+        label.replaceChildren();
+      }
+    }
     for (const duet of all(".duets")) {
       const links = all("[data-duet]",duet);
       for (const link of links) link.hidden = selected !== "all" &&
@@ -3368,14 +3426,16 @@ body.reading {overflow:hidden}
       }
     });
   }
-  function reveal(story) {
+  function reveal(story, day) {
     if (story.hidden) {
       if (year && !story.dataset.years.split(" ").includes(year.value)) year.value = "all";
       selectPerson("");
     }
-    story.scrollIntoView();
-    story.querySelector("h3").setAttribute("tabindex","-1");
-    story.querySelector("h3").focus({preventScroll:true});
+    const scene=day && all(".beat",story).find(b=>b.dataset.scene.split(" ").includes(day));
+    const target=scene || story.querySelector("h3");
+    (scene || story).scrollIntoView();
+    target.setAttribute("tabindex","-1");
+    target.focus({preventScroll:true});
   }
   const entries = all(".contents a");
   const indexDays = new Map();
@@ -3392,7 +3452,7 @@ body.reading {overflow:hidden}
     if (!story) return;
     event.preventDefault();
     if (id("viewer").open) id("viewer").close();
-    reveal(story);
+    reveal(story,link.dataset.when);
   });
   for (const btn of all("[data-plate]")) btn.addEventListener("click", () => {
     if (year) year.value = "all";
@@ -3410,7 +3470,8 @@ body.reading {overflow:hidden}
     if (!pinned && output.dataset.pinned) return;
     if (pinned) output.dataset.pinned = "true";
     output.textContent = text;
-    const date = text.match(/^(\d{4}-\d\d-\d\d) · /)?.[1];
+    const date = text.match(/^(\d{4}-\d\d-\d\d) · [\d,]+ 条$/)?.[1];
+    if (date && pinned) markDay(date);
     if (date && id("range") && pinned) {
       if (output.closest("dialog")) {
         const jumping = document.createElement("button");
@@ -3429,11 +3490,11 @@ body.reading {overflow:hidden}
         button.hidden=false;
       }
     }
+    if (!pinned) return;
     for (const story of indexDays.get(date) || []) {
-      const same = output.closest("[data-view]")?.querySelector(".to-story")?.hash === "#"+story.id;
-      if (same && (indexDays.get(date) || []).length>1) continue;
       const link = document.createElement("a");
       link.href = "#"+story.id;
+      link.dataset.when=date;
       link.textContent = story.querySelector("h3").textContent + "　↗";
       output.appendChild(link);
     }
@@ -3444,7 +3505,9 @@ body.reading {overflow:hidden}
     plot.after(label);
     plot.addEventListener("pointerover", event => explain(event.target, label, false));
     plot.addEventListener("click", event => explain(event.target, label, true));
-    plot.addEventListener("pointerleave", () => {delete label.dataset.pinned});
+    plot.addEventListener("pointerleave", () => {
+      if (!plot.closest("#fig-1")) delete label.dataset.pinned;
+    });
   }
 
   const viewer = id("viewer"), frame = id("frame");
@@ -3551,9 +3614,11 @@ body.reading {overflow:hidden}
       const links=range.querySelector(".range-stories");
       links.replaceChildren();
       for(const story of stories) {
-        if (!story.dataset.dates.split(" ").some(d=>d>=a && d<=b)) continue;
+        const day=story.dataset.dates.split(" ").find(d=>d>=a && d<=b);
+        if (!day) continue;
         const anchor=document.createElement("a");
         anchor.href="#"+story.id;
+        anchor.dataset.when=day;
         anchor.textContent=story.querySelector("h3").textContent + "　↗";
         links.append(anchor);
       }
@@ -3582,5 +3647,150 @@ body.reading {overflow:hidden}
     range.addEventListener("scope-change",resetDates);
     resetDates();
   }
+// The calendar has tiny daily cells. The same dates are reachable as touch
+  // targets and by keyboard without zooming the SVG.
+  const monthChoice=id("calendar-month"), dayChoices=id("calendar-days");
+  let datedCells=new Map();
+  function showDays() {
+    const selected=monthChoice.value;
+    const buttons=(datedCells.get(selected)||[]).map(({date,cell,count})=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=Number(date.slice(8))+"日";
+      button.setAttribute("aria-label",date+" · "+count+" 条");
+      button.dataset.day=date;
+      button.addEventListener("click",()=>{
+        const label=cell.closest(".plot").nextElementSibling;
+        explain(cell,label,true);
+        label.scrollIntoView({block:"nearest"});
+      });
+      return button;
+    });
+    dayChoices.replaceChildren(...buttons);
+  }
+  function showMonths() {
+    datedCells=new Map();
+    let peak=0, target="";
+    for (const cell of all("#fig-1 [data-view]:not([hidden]) rect")) {
+      const text=cell.querySelector("title")?.textContent;
+      const match=text?.match(/^(\d{4}-\d\d-\d\d) · ([\d,]+) 条$/);
+      if(!match) continue;
+      const [,date,count]=match;
+      const n=Number(count.replace(/,/g,""));
+      if (!n) continue;
+      const key=date.slice(0,7);
+      if(!datedCells.has(key)) datedCells.set(key,[]);
+      datedCells.get(key).push({date,cell,count});
+      if (n>peak) {peak=n;target=key;}
+    }
+    monthChoice.closest(".calendar-choice").hidden=!datedCells.size;
+    monthChoice.replaceChildren(...Array.from(datedCells.keys(), k=>new Option(k.replace("-"," 年 ")+" 月",k)));
+    monthChoice.value=target;
+    showDays();
+  }
+  function markDay(date) {
+    const key=date.slice(0,7);
+    if(!datedCells.has(key)) return;
+    if(monthChoice.value!==key) {
+      monthChoice.value=key;
+      showDays();
+    }
+    for(const button of dayChoices.children)
+      button.setAttribute("aria-pressed",String(button.dataset.day===date));
+  }
+  monthChoice.addEventListener("change",()=>{
+    id("focus-day").hidden=true;
+    const label=document.querySelector("#fig-1 [data-view]:not([hidden]) .hint");
+    if(label) {label.replaceChildren();delete label.dataset.pinned;}
+    showDays();
+  });
+
+
+  const topics=id("threads");
+  if(topics) {
+    const {months,stories:refs,match}=JSON.parse(id("thread-data").content.textContent);
+    const motif=id("motif"),voice=id("voice"),result=id("thread-result");
+    const tally=(counts={},p)=>p ? (counts[p] || 0) : Object.values(counts).reduce((s,n)=>s+n,0);
+    const fmt=n=>n.toLocaleString("zh-CN");
+    const rate=({hits,total})=>total ? (hits*1000/total).toFixed(1) : "—";
+    function drawThread(){
+      const word=motif.value, p=voice.value, selected=year?.value || "all";
+      const byYear=selected==="all" && new Set(Object.keys(months).map(m=>m.slice(0,4))).size>1;
+      const buckets=new Map();
+      let hits=0,total=0;
+      for(const [m,row] of Object.entries(months)) {
+        if(selected!=="all" && !m.startsWith(selected+"-")) continue;
+        const key=byYear ? m.slice(0,4) : m;
+        if(!buckets.has(key)) buckets.set(key,{total:0,hits:0});
+        const b=buckets.get(key);
+        const mentions=tally(row.hits[word],p), messages=tally(row.by,p);
+        b.hits+=mentions;
+        b.total+=messages;
+        hits+=mentions;
+        total+=messages;
+      }
+      result.querySelector("p").textContent=total
+        ? match[word]+" · "+fmt(total)+" 条文字里有 "+fmt(hits)+" 条"
+        : "这位发言人在所选时段没有记录";
+      const max=Math.max(...Array.from(buckets.values(),v=>v.total ? v.hits/v.total : 0)) || 1;
+      const bars=result.querySelector(".thread-chart"),paths=result.querySelector(".thread-paths");
+      const related=new Map();
+      for (const [k,day,person,number] of refs) {
+        if (word!==k || (p && person!==p) || (selected!=="all" && !day.startsWith(selected+"-"))) continue;
+        const label=byYear ? day.slice(0,4) : day.slice(0,7);
+        if (!related.has(label)) related.set(label,new Map());
+        if (!related.get(label).has(number)) related.get(label).set(number,day);
+      }
+      function showStories(key) {
+        const entries=new Map();
+        for(const [period,stories] of related) {
+          if (key && key!==period) continue;
+          for(const [number,day] of stories) if(!entries.has(number)) entries.set(number,day);
+        }
+        paths.replaceChildren();
+        if (key) {
+          const reset=document.createElement("button");
+          reset.type="button";
+          reset.textContent="查看各期故事";
+          reset.addEventListener("click",()=>showStories(""));
+          paths.append(reset);
+        }
+        for (const [number,day] of entries) {
+          const link=document.createElement("a");
+          link.href="#story-"+number;
+          link.dataset.when=day;
+          link.textContent=id("story-"+number).querySelector("h3").textContent+"　↗";
+          paths.append(link);
+        }
+        for (const btn of all("button",bars))
+          btn.setAttribute("aria-pressed", String(btn.dataset.period===key));
+      }
+      bars.replaceChildren();
+      for(const [key,value] of buckets) {
+        const clickable=related.has(key);
+        const row=document.createElement(clickable ? "button" : "div");
+        row.className="thread-row";
+        if(clickable) {
+          row.type="button";
+          row.dataset.period=key;
+          row.addEventListener("click",()=>showStories(row.getAttribute("aria-pressed")==="true" ? "" : key));
+        }
+        const when=document.createElement("span");
+        when.textContent=key.replace("-",".")+(clickable ? " ↗" : "");
+        const bar=document.createElement("i");
+        bar.style.setProperty("--portion",(value.total ? 100*value.hits/value.total/max : 0)+"%");
+        const n=document.createElement("b");
+        n.textContent=rate(value);
+        const count=document.createElement("small");
+        count.textContent=value.total ? fmt(value.hits)+" / "+fmt(value.total) : "无记录";
+        row.append(when,bar,n,count);
+        bars.append(row);
+      }
+      showStories("");
+    }
+    for(const input of [motif,voice]) input?.addEventListener("change",drawThread);
+    topics.addEventListener("scope-change",drawThread);
+  }
+
   refresh();
 })();</script></body></html>

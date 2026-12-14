@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import tempfile
+from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 
-from .analysis import analyze
+from .analysis import _matches, analyze
 from .discovery import discover
 from .manuscript import edition_draft
 from .model import InputError
@@ -127,6 +128,83 @@ def _duets(data, parts):
     return result
 
 
+def _monthly(tx, messages):
+    """A bounded reading list per month. Prefer several dates over one long burst."""
+    result = {}
+    for part in chunks(messages):
+        people = {m.who for m in part}
+        turns = sum(a.who != b.who for a, b in zip(part, part[1:]))
+        targets = [
+            m.target
+            for m in part
+            if m.target and m.target >= messages[0].pos and tx.messages[m.target - 1].who != m.who
+        ]
+        if not turns and not targets:
+            continue
+        day = part[0].day
+        exchange = sum(
+            a.who != b.who and a.who == c.who for a, b, c in zip(part, part[1:], part[2:])
+        )
+        row = {
+            "start": part[0].pos,
+            "end": part[-1].pos,
+            "day": day,
+            "people": len(people),
+            "turns": turns,
+            "links": len(targets),
+            "back_and_forth": exchange,
+            "earlier": min(targets) if targets else None,
+        }
+        result.setdefault(day[:7], []).append(row)
+    return {month: _pick_month(tx, rows) for month, rows in result.items()}
+
+
+def _pick_month(tx, candidates):
+    # Candidates are time ordered. A typical date gets equal weight even
+    # when another day contains hundreds of consecutive chunks.
+    days = sorted({r["day"] for r in candidates})
+    middle = days[(len(days) - 1) // 2]
+    typical = sorted(r["end"] - r["start"] for r in candidates)[(len(candidates) - 1) // 2]
+    picks = {}
+    used = set()
+
+    def take(label, pool, score):
+        if not pool:
+            return
+        best = max(pool, key=lambda r: (r["day"] not in used, score(r)))
+        picks[label] = best
+        used.add(best["day"])
+        candidates.remove(best)
+
+    take(
+        "revisit",
+        [r for r in candidates if r["earlier"] and tx.messages[r["earlier"] - 1].day < r["day"]],
+        lambda r: (r["start"] - r["earlier"], r["links"]),
+    )
+    take(
+        "turns",
+        [r for r in candidates if r["turns"]],
+        lambda r: (r["turns"], r["back_and_forth"], r["links"]),
+    )
+    take("most_links", [r for r in candidates if r["links"]], lambda r: (r["links"], r["turns"]))
+    take(
+        "together",
+        [r for r in candidates if r["people"] > 2],
+        lambda r: (r["people"], r["turns"]),
+    )
+    take(
+        "typical",
+        candidates,
+        lambda r: (r["day"] == middle, -abs(r["end"] - r["start"] - typical), r["turns"]),
+    )
+    take(
+        "quiet",
+        [r for r in candidates if 3 <= r["end"] - r["start"] + 1 <= 9],
+        lambda r: (r["back_and_forth"], r["turns"]),
+    )
+    return picks
+
+
 def leads(tx, *, since="", until="", clusters=4, model_dir=None):
     """Mix peak, typical and quieter slices with per-speaker and explicit quote candidates."""
     messages = tx.select(since, until)
@@ -189,6 +267,7 @@ def leads(tx, *, since="", until="", clusters=4, model_dir=None):
         "period": data["period"],
         "passages": chunks_count,
         "timeline": candidates,
+        "months": _monthly(tx, messages),
         "years": data["years"],
         "speakers": speakers,
         "directions": edges,
@@ -217,6 +296,7 @@ def prepare(tx, output, *, mode=None, since="", until="", clusters=4, model_dir=
         "mode": config["mode"],
         "messages": index["summary"]["messages"],
         "passages": index["passages"],
+        "months_with_candidates": len(index["months"]),
         "years": list(index["years"]),
         "clusters": len(index["clusters"]),
         "people": len(index["speakers"]),
@@ -224,12 +304,56 @@ def prepare(tx, output, *, mode=None, since="", until="", clusters=4, model_dir=
 
 
 def passages(
-    tx, *, since="", until="", after=0, limit=5, person=None, show_text=False, positions=None
+    tx,
+    *,
+    since="",
+    until="",
+    after=0,
+    limit=5,
+    person=None,
+    show_text=False,
+    positions=None,
+    book=None,
+    track=None,
+    highlights=None,
+    context=False,
 ):
     """A cursor over complete chunks. Limit input size even for huge archives."""
     if type(limit) is not int or type(after) is not int or not 1 <= limit <= 30 or after < 0:
         raise InputError("批量大小为 1 至 30，游标须为非负整数。")
+    if book is not None:
+        if book.notes.source_sha256 != tx.digest:
+            raise InputError("配置与当前记录不匹配。")
+        if since or until:
+            raise InputError("使用书稿时请在书稿中设置日期范围。")
+        since, until = book.since, book.until
     items = tx.select(since, until)
+    if sum(x is not None for x in (track, highlights, positions)) > 1:
+        raise InputError("选词追踪、按年选读和按位置回读只能选一种。")
+    if type(context) is not bool or (context and positions is None):
+        raise InputError("--context 只用于按编号回读相邻片段。")
+    if track is not None:
+        if book is None or type(track) is not int or not 1 <= track <= len(book.notes.terms):
+            raise InputError("--track 需要 --config 和 terms 中从 1 开始的有效序号。")
+        word = book.notes.terms[track - 1]
+        pattern = word.casefold()
+        exact = word in book.exact_terms
+        excluded = book.term_exclusions.get(word, ())
+    if highlights is not None:
+        if (
+            person
+            or not isinstance(highlights, str)
+            or len(highlights) != 4
+            or not any(m.day[:4] == highlights for m in items)
+        ):
+            raise InputError("--highlights 需指定本范围内有记录的四位年份，不能叠加成员过滤。")
+        months = _monthly(tx, items)
+        wanted = {
+            r["start"]
+            for month, picks in months.items()
+            if month[:4] == highlights
+            for r in picks.values()
+        }
     if after > items[-1].pos or (person and not any(m.who == person for m in items)):
         raise InputError("游标或成员不在此范围内。")
     if positions is not None:
@@ -245,13 +369,35 @@ def passages(
             raise InputError("--positions 需要范围内的 1 至 30 个编号，不能与游标或成员过滤混用。")
         selected = set(positions)
         limit = 30
+        if context:
+            if len(selected) > 10:
+                raise InputError("含前后文时最多选 10 个位置。")
+            bounds = [p[0].pos for p in chunks(items)]
+            starts = {bisect_right(bounds, k) - 1 for k in selected}
+            expanded = {
+                bounds[j] for k in starts for j in (k - 1, k, k + 1) if 0 <= j < len(bounds)
+            }
     result = []
     next_cursor = None
     for part in chunks(items):
-        if positions is not None and not any(m.pos in selected for m in part):
-            continue
+        if positions is not None:
+            if context and part[0].pos not in expanded:
+                continue
+            if not context and not any(m.pos in selected for m in part):
+                continue
         if part[-1].pos <= after or (person and not any(m.who == person for m in part)):
             continue
+        if highlights is not None and part[0].pos not in wanted:
+            continue
+        if track is not None:
+            hits = [
+                m.pos
+                for m in part
+                if (not person or person == m.who)
+                and _matches(m.text.casefold(), pattern, exact, excluded)
+            ]
+            if not hits:
+                continue
         if len(result) == limit:
             next_cursor = result[-1]["end"]
             break
@@ -263,5 +409,20 @@ def passages(
             if show_text:
                 line["text"] = m.text
             lines.append(line)
-        result.append({"start": part[0].pos, "end": part[-1].pos, "lines": lines})
-    return {"passages": result, "next_after": next_cursor}
+        item = {"start": part[0].pos, "end": part[-1].pos, "lines": lines}
+        if track is not None:
+            item["matches"] = hits
+        result.append(item)
+    response = {"passages": result, "next_after": next_cursor}
+    if positions is not None:
+        ordered = sorted(selected)
+        response["intervals"] = [
+            {
+                "before": a,
+                "after": b,
+                "seconds": (tx.messages[b - 1].at - tx.messages[a - 1].at).total_seconds(),
+                "calendar_days": (tx.messages[b - 1].at.date() - tx.messages[a - 1].at.date()).days,
+            }
+            for a, b in zip(ordered, ordered[1:])
+        ]
+    return response

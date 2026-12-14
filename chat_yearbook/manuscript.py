@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass, field
 from itertools import combinations
 
+from .analysis import _matches
 from .model import InputError, Transcript
 from .notes import Notes, _string, draft, validate
 
@@ -41,7 +43,8 @@ class Book:
     notes: Notes = field(repr=False)
     subtitle: str = field(repr=False)
     pieces: tuple[Piece, ...] = field(repr=False)
-    exact_terms: tuple[str, ...] = ()
+    exact_terms: tuple[str, ...] = field(default=(), repr=False)
+    term_exclusions: dict[str, tuple[str, ...]] = field(default_factory=dict, repr=False)
 
 
 def edition_draft(tx: Transcript, *, mode=None, since="", until=""):
@@ -57,6 +60,7 @@ def edition_draft(tx: Transcript, *, mode=None, since="", until=""):
         until=until,
         subtitle="",
         exact_terms=[],
+        term_exclusions={},
         title="围坐的日子" if chosen == "group" else "一来一往",
     )
     return result
@@ -113,6 +117,27 @@ def resolve(tx: Transcript, config: dict) -> Book:
         or len(set(exact)) != len(exact)
     ):
         raise InputError("exact_terms 须为 terms 的无重复子集。")
+    exclusions = config.get("term_exclusions", {})
+    if not isinstance(exclusions, dict):
+        raise InputError("term_exclusions 必须按词列出要排除的长词。")
+    for term, longer in exclusions.items():
+        if (
+            term not in notes.terms
+            or term in exact
+            or not isinstance(longer, list)
+            or not 1 <= len(longer) <= 24
+            or any(
+                not isinstance(x, str)
+                or not x.isprintable()
+                or len(x) > 80
+                or term.casefold() not in x.casefold()
+                or term.casefold() == x.casefold()
+                for x in longer
+            )
+        ):
+            raise InputError(
+                "仅可给非整条匹配的选词指定 1 至 24 个包含该词的更长字串，每个至多 80 字。"
+            )
     pages = set()
     pieces = []
     seen = set()
@@ -185,7 +210,16 @@ def resolve(tx: Transcript, config: dict) -> Book:
                 tuple(stages),
             )
         )
-    return Book(template["mode"], since, until, notes, subtitle, tuple(pieces), tuple(exact))
+    return Book(
+        template["mode"],
+        since,
+        until,
+        notes,
+        subtitle,
+        tuple(pieces),
+        tuple(exact),
+        {t: tuple(v.casefold() for v in longer) for t, longer in exclusions.items()},
+    )
 
 
 def coverage(tx: Transcript, book: Book, *, strict=False):
@@ -199,6 +233,7 @@ def coverage(tx: Transcript, book: Book, *, strict=False):
     profiled = {p for piece in book.pieces if piece.kind == "profile" for p in piece.people}
     pairs = {frozenset(piece.people) for piece in book.pieces if piece.kind == "pair"}
     linked_pairs = set()
+    directions = set()
     for piece in book.pieces:
         if piece.kind != "pair":
             continue
@@ -208,6 +243,10 @@ def coverage(tx: Transcript, book: Book, *, strict=False):
                 original = tx.messages[message.target - 1]
                 if set(piece.people) == {message.who, original.who}:
                     linked_pairs.add(frozenset(piece.people))
+                    directions.add((message.who, original.who))
+    mutual = {frozenset((a, b)) for a, b in directions if (b, a) in directions}
+    months = {m.day[:7] for m in items}
+    cited_months = {tx.messages[n - 1].day[:7] for n in evidence}
     issues = []
     if not book.pieces:
         issues.append("没有人工或智能体撰写的篇章，当前只会生成统计版。")
@@ -262,18 +301,69 @@ def coverage(tx: Transcript, book: Book, *, strict=False):
         if len(profiled) <= 16
         else None,
         "evidence": len(evidence),
+        "months_with_messages": len(months),
+        "months_with_evidence": len(cited_months),
+        "months_without_evidence": sorted(months - cited_months) if book.pieces else [],
         "selected_quotes": len(quoted),
         "years_with_evidence": sorted(covered),
         "missing_years": sorted(set(years) - covered),
         "portraits": len(profiled),
         "pairs": len(pairs),
         "pairs_with_replies": len(linked_pairs),
+        "pairs_with_mutual_replies": len(mutual),
+        "one_way_replies": [list(d) for d in sorted(directions) if frozenset(d) not in mutual],
         "pairs_without_replies": sorted(sorted(pair) for pair in pairs - linked_pairs),
         "unprofiled": sorted(speakers - profiled, key=lambda p: int(p[1:]))
         if book.mode == "group"
         else [],
         "warnings": issues,
     }
+
+
+def term_audit(items, book):
+    """Use manuscript order and positions only. Even rejected phrases stay private."""
+    rows = []
+    for i, term in enumerate(book.notes.terms, 1):
+        pattern = term.casefold()
+        longer = book.term_exclusions.get(term, ())
+        exact = term in book.exact_terms
+        full = partial = ignored = 0
+        examples = []
+        overlap = {
+            j: t.casefold()
+            for j, t in enumerate(book.notes.terms, 1)
+            if j != i and pattern in t.casefold()
+        }
+        collisions = defaultdict(int)
+        for message in items:
+            text = message.text.casefold()
+            if pattern not in text:
+                continue
+            if not _matches(text, pattern, exact, longer):
+                ignored += 1
+                continue
+            if text.strip() == pattern:
+                full += 1
+                continue
+            partial += 1
+            examples.append(message.pos)
+            for j, word in overlap.items():
+                if not _matches(text, pattern, False, (*longer, word)):
+                    collisions[j] += 1
+        rows.append(
+            {
+                "index": i,
+                "hits": full + partial,
+                "whole": full,
+                "inside": partial,
+                "skipped": ignored,
+                "only_within": dict(collisions),
+                "check_positions": sorted({examples[k] for k in (0, partial // 2, partial - 1)})
+                if partial
+                else [],
+            }
+        )
+    return rows
 
 
 def proofread(tx: Transcript, book: Book):

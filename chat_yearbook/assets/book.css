@@ -228,3 +228,30 @@ body.reading {overflow:hidden}
   .period-card b {font-size:20px}
   .period-card p {font-size:13px}
 }
+.beat:focus {outline:none;border-left:3px solid var(--accent);padding-left:15px}
+.calendar-choice,.thread-picks {display:flex;align-items:center;gap:14px 25px;flex-wrap:wrap;margin:21px 0}
+.calendar-choice label,.thread-picks label {display:flex;gap:12px;align-items:center;color:var(--soft);font-size:15px}
+.calendar-choice label {white-space:nowrap}
+.thread-picks select {max-width:min(56vw,360px)}
+#calendar-days {display:flex;gap:6px;flex-wrap:wrap}
+#calendar-days button {border:1px solid var(--rule);font-size:14px;line-height:42px;min-width:44px}
+#calendar-days button[aria-pressed=true] {background:var(--accent);color:var(--paper)}
+#thread-result>p {color:var(--soft);font-size:15px}
+.thread-chart {margin:13px 0 20px}
+.thread-row {display:grid;width:100%;align-items:center;padding:10px 0;grid-template-columns:6em minmax(35px,1fr) 5em 10em;gap:16px;line-height:1.6;
+   border-bottom:1px solid var(--rule);text-align:left;cursor:auto}
+.thread-row i {display:block;height:10px;background:linear-gradient(to right,var(--accent) var(--portion),var(--pale) var(--portion))}
+button.thread-row {cursor:pointer}
+.thread-row b,.thread-row small {text-align:right}
+.thread-row b {font:20px var(--roman);color:var(--accent)}
+.thread-row small {color:var(--soft);font-size:14px}
+.thread-row[aria-pressed=true] {background:var(--pale)}
+.thread-paths {display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--accent);font-size:15px}
+.thread-paths button {color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){
+  .thread-row {font-size:14px;gap:0 10px;grid-template-columns:6em minmax(30px,1fr) 4.4em}
+  .thread-row b {font-size:18px}
+  .thread-row small {grid-column:2/4;font-size:12px}
+  .calendar-choice label,.thread-picks label {font-size:14px}
+}
+@media print {.calendar-choice,.thread-paths,#focus-day {display:none}}

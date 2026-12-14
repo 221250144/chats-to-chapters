@@ -53,6 +53,26 @@ class PrintedBooks(unittest.TestCase):
                                 )
                                 self.assertEqual(page.locator("figure svg:visible").count(), 9)
                                 self.assertEqual(
+                                    page.locator(".thread-row").count(),
+                                    len(result["years_with_evidence"]),
+                                )
+                                self.assertIn("条文字", page.inner_text("#thread-result p"))
+                                page.select_option("#motif", index=1)
+                                page.select_option("#voice", "P1")
+                                page.select_option("#voice", "")
+                                page.select_option("#motif", index=0)
+                                page.locator(".thread-paths a").first.click()
+                                self.assertEqual(page.locator(".story :focus").count(), 1)
+                                scene = page.locator(".beat").last
+                                day = scene.get_attribute("data-scene").split()[0]
+                                sid = scene.evaluate("node=>node.closest('.story').id")
+                                page.select_option("#calendar-month", day[:7])
+                                page.locator(f'button[data-day="{day}"]').click()
+                                page.locator(f'#fig-1 .hint:visible a[href="#{sid}"]').click()
+                                self.assertIn(
+                                    day, page.locator(".beat:focus").get_attribute("data-scene")
+                                )
+                                self.assertEqual(
                                     page.evaluate("document.documentElement.scrollWidth"), width
                                 )
                                 self.assertTrue(
@@ -63,6 +83,17 @@ class PrintedBooks(unittest.TestCase):
                                 }""")
                                 )
                                 page.select_option("#year", "2024")
+                                self.assertTrue(
+                                    page.locator("#calendar-month")
+                                    .input_value()
+                                    .startswith("2024-")
+                                )
+                                self.assertTrue(
+                                    all(
+                                        s.startswith("2024.")
+                                        for s in page.locator(".thread-row>span").all_inner_texts()
+                                    )
+                                )
                                 self.assertEqual(
                                     page.locator(".numbers:visible dd").first.inner_text(),
                                     {"couple": "18", "friendship": "11", "group": "20"}[key],

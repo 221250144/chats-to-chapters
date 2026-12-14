@@ -11,7 +11,7 @@ from collections import defaultdict
 from html import escape as esc
 from pathlib import Path
 
-from .analysis import _aggregate
+from .analysis import _aggregate, _matches
 from .manuscript import LABELS, coverage, resolve
 from .model import InputError, Transcript
 from .plates import select_plates
@@ -74,7 +74,7 @@ def _stats(stats):
     )
 
 
-def _piece(tx, book, piece, i, include_quotes):
+def _piece(tx, book, piece, i, include_quotes, markdown_quotes):
     messages = tx.messages
     names = book.notes.aliases
     evidence = [messages[n - 1] for n in piece.lines]
@@ -95,11 +95,14 @@ def _piece(tx, book, piece, i, include_quotes):
     md = ["## " + _md(piece.title), date, _md(piece.body)]
     stages = [(0, ""), *piece.beats]
     for j, (at, body) in enumerate(stages):
+        stop = stages[j + 1][0] if j + 1 < len(stages) else piece.lines[-1] + 1
         if at:
             when = messages[at - 1].day.replace("-", ".")
-            html.append(f'<div class="beat"><time>{when}</time><p>{esc(body)}</p></div>')
+            dates = " ".join(dict.fromkeys(m.day for m in evidence if at <= m.pos < stop))
+            html.append(
+                f'<div class="beat" data-scene="{dates}"><time>{when}</time><p>{esc(body)}</p></div>'
+            )
             md.extend(["### " + when, _md(body)])
-        stop = stages[j + 1][0] if j + 1 < len(stages) else piece.lines[-1] + 1
         quotes = [n for n in piece.quotes if at <= n < stop]
         if not include_quotes or not quotes:
             continue
@@ -114,18 +117,20 @@ def _piece(tx, book, piece, i, include_quotes):
                 last_day = m.day
             elif n != previous + 1:
                 html.append('<span class="omission" aria-label="中间有省略">···</span>')
-                md.append("⋯")
+                if markdown_quotes:
+                    md.append("⋯")
             previous = n
             label = names[m.who]
             clock = m.at.strftime("%H:%M:%S")
-            color = (int(m.who[1:]) - 1) % 6
+            color = (int(m.who[1:]) - 1) % 6 if book.mode == "group" else 2 if m.who == "P1" else 1
             html.append(
                 f'<blockquote><div><b class="c{color}">{esc(label)}</b><time>{clock}</time></div><p>{_rich(m.text)}</p></blockquote>'
             )
-            md.append(
-                f"> **{_md(label)} · {m.day} {clock}**  \n> "
-                + "  \n> ".join(_md(line) for line in m.text.splitlines())
-            )
+            if markdown_quotes:
+                md.append(
+                    f"> **{_md(label)} · {m.day} {clock}**  \n> "
+                    + "  \n> ".join(_md(line) for line in m.text.splitlines())
+                )
         html.append("</div>")
     if piece.page:
         html.append(
@@ -135,11 +140,14 @@ def _piece(tx, book, piece, i, include_quotes):
     return "".join(html), "\n\n".join(md)
 
 
-def _shelf(tx, book, stats, include_quotes):
+def _shelf(tx, book, stats, include_quotes, markdown_quotes):
     if not book.pieces:
         return "", []
     articles, markdown = zip(
-        *[_piece(tx, book, p, i, include_quotes) for i, p in enumerate(book.pieces, 1)]
+        *[
+            _piece(tx, book, p, i, include_quotes, markdown_quotes)
+            for i, p in enumerate(book.pieces, 1)
+        ]
     )
     filters = []
     kinds = {p.kind for p in book.pieces}
@@ -284,7 +292,10 @@ def _panels(scopes, book, plates, has_album):
             <p>{esc(plate.body)}</p><div class="plot" tabindex="0" aria-label="{title}">{plate.svg}</div>
             <div class="view-controls">{more}<button type="button" class="expand" aria-label="放大第 {i} 图">放大查阅　⤢</button></div>
             </div>""")
-    focus = '<button id="focus-day" hidden>单看这一天　↗</button>'
+    focus = """<div class="calendar-choice">
+    <label>按月查看<select id="calendar-month"></select></label>
+    <div id="calendar-days" role="group" aria-label="有记录的日期"></div></div>
+    <button id="focus-day" hidden>单看这一天　↗</button>"""
     pages = []
     for i in range(1, 10):
         pages.append(f'<figure id="fig-{i}">{"".join(panels[i])}{focus if i == 1 else ""}</figure>')
@@ -319,8 +330,68 @@ def _scopes(tx, book, data):
         for msg in selected:
             ranges[msg.day[:4]].append(msg)
         for y, group in ranges.items():
-            scopes[y] = _aggregate(tx, group, book.notes.terms, book.exact_terms)
+            scopes[y] = _aggregate(
+                tx, group, book.notes.terms, book.exact_terms, book.term_exclusions
+            )
     return scopes
+
+
+def _threads(tx, stats, book):
+    """Serialize only the already displayed terms/aliases and aggregate counts."""
+    words = stats["terms"][:6]
+    active = [t for t in words if any(t in row["terms"] for row in stats["years"].values())]
+    if not active or len(stats["months"]) < 2:
+        return ""
+    people = sorted(stats["people"], key=lambda p: int(p[1:]))
+    people_options = "".join(_option(p, book.notes.aliases[p]) for p in people)
+    word_options = "".join(_option(str(i), t) for i, t in enumerate(active))
+    keys = {t: str(i) for i, t in enumerate(active)}
+    counts = {
+        month: {"by": row["by"], "hits": {keys[t]: v for t, v in row["terms"].items() if t in keys}}
+        for month, row in stats["months"].items()
+    }
+    links = []
+    # Link only an actual occurrence in the chapter's cited evidence, never an
+    # unrelated chapter on the same day. No source strings or offsets in the page.
+    for i, piece in enumerate(book.pieces, 1):
+        seen = set()
+        for pos in piece.lines:
+            message = tx.messages[pos - 1]
+            text = message.text.casefold()
+            for word in active:
+                if _matches(
+                    text,
+                    word.casefold(),
+                    word in book.exact_terms,
+                    book.term_exclusions.get(word, ()),
+                ):
+                    marker = (keys[word], message.day[:7], message.who)
+                    if marker not in seen:
+                        links.append([keys[word], message.day, message.who, i])
+                        seen.add(marker)
+    payload = json.dumps(
+        {
+            "months": counts,
+            "stories": links,
+            "match": [
+                "整条匹配"
+                if t in book.exact_terms
+                else "已排除易混用法"
+                if t in book.term_exclusions
+                else "含这个词"
+                for t in active
+            ],
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return f"""<section id="threads" class="chapter"><div class="heading">
+    <h2>这些话，后来还说吗</h2><span>每千条文字中出现的条数</span></div>
+    <template id="thread-data">{esc(payload, quote=False)}</template>
+    <div class="thread-picks"><label>字眼<select id="motif">{word_options}</select></label>
+    <label>发言人<select id="voice">{_option("", "所有人")}{people_options}</select></label></div>
+    <div id="thread-result" aria-live="polite"><p></p><div class="thread-chart"></div>
+    <div class="thread-paths"></div></div></section>"""
 
 
 def _window(stats):
@@ -342,16 +413,17 @@ def _window(stats):
     <div id="periods" aria-live="polite"><div class="period-grid">{cards}</div><div class="range-stories"></div></div></section>"""
 
 
-def _reader(tx, book, scopes, plates, include_quotes, pngs):
+def _reader(tx, book, scopes, plates, include_quotes, pngs, *, html_quotes):
     stats = scopes["all"]
     title = esc(book.notes.title)
     css = asset("book.css")
     js = asset("book.js")
     sha = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
     numbers, people, album = _panels(scopes, book, plates, bool(pngs))
-    shelf, chapters = _shelf(tx, book, stats, include_quotes)
+    shelf, chapters = _shelf(tx, book, stats, include_quotes or html_quotes, include_quotes)
     compare = _compare(stats, scopes)
     window = _window(stats)
+    threads = _threads(tx, stats, book)
     options = _option("all", "全部年份") + "".join(_option(y, y + " 年") for y in list(scopes)[1:])
     select = (
         f'<select id="year" aria-label="所读年份">{options}</select>' if len(scopes) > 1 else ""
@@ -360,7 +432,13 @@ def _reader(tx, book, scopes, plates, include_quotes, pngs):
     compare_link = (
         '<a href="#compare">对照</a>'
         if compare
-        else ('<a href="#range">对照</a>' if window else "")
+        else (
+            '<a href="#threads">对照</a>'
+            if threads
+            else '<a href="#range">对照</a>'
+            if window
+            else ""
+        )
     )
     html = f"""<!doctype html>
 <html lang="zh-CN"><head>
@@ -371,7 +449,7 @@ def _reader(tx, book, scopes, plates, include_quotes, pngs):
 <body class="{book.mode}" id="top">
 <div class="bar"><nav class="wrap" aria-label="章节"><a class="brand" href="#top">聊以成书</a>
 {story_link}<a href="#people">人物</a>{compare_link}<a href="#figures">九图</a>{select}</nav></div>
-<main class="wrap">{_cover(book, stats)}{numbers}{shelf}<div id="people">{people}</div>{compare}{window}{album}
+<main class="wrap">{_cover(book, stats)}{numbers}{shelf}<div id="people">{people}</div>{compare}{threads}{window}{album}
 <footer><a href="#top">回到开头 ↑</a><span>CHATS TO CHAPTERS　/　聊以成书</span></footer>
 </main>{_lightbox(pngs)}<script>{js}</script></body></html>
 """
@@ -389,6 +467,7 @@ def compose(
     *,
     config,
     include_quotes=False,
+    html_quotes=False,
     album=False,
     story_album=False,
     strict=False,
@@ -396,20 +475,24 @@ def compose(
     """Make an independent publication directory. Never persist the source or private notes."""
     book = resolve(tx, config)
     review = coverage(tx, book, strict=strict)
-    if include_quotes and not review["selected_quotes"]:
-        raise InputError("书稿没有授权摘入的原句，请先选定 quotes 或去掉 --include-quotes。")
+    if include_quotes and html_quotes:
+        raise InputError("--html-quotes 和 --include-quotes 只能选择一个。")
+    if (include_quotes or html_quotes) and not review["selected_quotes"]:
+        raise InputError("书稿没有授权摘入的原句，请先选定 quotes 或去掉引文选项。")
     if story_album and not review["story_pages"]:
         raise InputError("故事图册需要至少一篇有 plate 的书稿，纯统计图册请用 --album。")
     album = album or story_album
     selected = tx.select(book.since, book.until)
-    stats = _aggregate(tx, selected, book.notes.terms, book.exact_terms)
+    stats = _aggregate(tx, selected, book.notes.terms, book.exact_terms, book.term_exclusions)
     scopes = _scopes(tx, book, stats)
     rows = defaultdict(list)
     if len(scopes) > 1:
         for msg in selected:
             rows[msg.day[:4]].append(msg)
+    stable = sorted(stats["people"], key=lambda p: -stats["people"][p]["messages"])[:5]
     plates = {
-        y: select_plates(s, selected if y == "all" else rows[y], book) for y, s in scopes.items()
+        y: select_plates(s, selected if y == "all" else rows[y], book, stable=stable)
+        for y, s in scopes.items()
     }
     charts = {p.key: p.svg for p in plates["all"]}
     dest = Path(output)
@@ -426,7 +509,7 @@ def compose(
 
             render_album(staging, book, stats, plates["all"], with_stories=story_album)
             pngs = {name: (staging / "png" / f"{name}.png").read_bytes() for name in charts}
-        html, md = _reader(tx, book, scopes, plates, include_quotes, pngs)
+        html, md = _reader(tx, book, scopes, plates, include_quotes, pngs, html_quotes=html_quotes)
         (staging / "index.html").write_bytes(html.encode())
         (staging / "report.md").write_bytes(md.encode())
         _publish(staging, dest)
@@ -435,5 +518,6 @@ def compose(
         "messages": stats["summary"]["messages"],
         "album": album,
         "illustrated_pages": review["story_pages"] if story_album else [],
-        "included_quotes": review["selected_quotes"] if include_quotes else 0,
+        "included_quotes": review["selected_quotes"] if include_quotes or html_quotes else 0,
+        "markdown_quotes": review["selected_quotes"] if include_quotes else 0,
     }

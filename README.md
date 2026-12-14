@@ -45,7 +45,7 @@ Windows PowerShell 可以使用 `git clone https://github.com/221250144/chats-to
 python3 scripts/chapters.py showcase -o out/books
 ```
 
-双击 `out/books/couple/index.html`、`out/books/friendship/index.html` 或 `out/books/group/index.html`。从篇目进入故事，或点日历里有故事的日期，跳回那一天。可以对比两年的月度分布，也能选一段时间，与其余日子比较。手机上点「放大查阅」可看细节。
+双击 `out/books/couple/index.html`、`out/books/friendship/index.html` 或 `out/books/group/index.html`。从篇目进入故事，或点日历里有故事的日期，跳回那一天。可以对比两年的月度分布，也能选一段时间，与其余日子比较。在「这些话，后来还说吗」里选一个字眼和一个人，对比各年用法，点带箭头的年份读相关故事。手机上可按月选日期，点「放大查阅」看图表细节。
 
 | 书里的九张图 | 各自会讲什么 |
 | --- | --- |
@@ -68,7 +68,7 @@ python3 -m venv .venv
 
 图册包含 9 张 1800 × 2400 的 PNG、九宫格、图片压缩包和 9 页 PDF。在带图册的 HTML 里点「翻阅全册九图」，可以翻页和保存高清图片。网页可单独复制。
 
-三本样书的 `showcase --album` 使用审核过的虚构故事图注。给自己的书出图时，`build --album` 只配统计旁注。`build --story-album` 会把作者选定的篇名和小故事排进图册。两者都不会自动加入原句。[查看图册写法](references/visualization.md)
+三本样书的 `showcase --album` 使用审核过的虚构故事图注。给自己的书出图时，`build --album` 只配统计旁注。`build --story-album` 会把作者选定的篇名和小故事排进图册。两者都不会自动加入原句。仅在网页上展示获准的摘录，用 `--html-quotes`。[查看图册写法](references/visualization.md)
 
 ## 换成自己的记录
 
@@ -101,6 +101,15 @@ python3 scripts/chapters.py build ../private/chat.jsonl -o ../private/stats
 python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --pair P2 P3 --quoted --one-per-year
 python3 scripts/chapters.py read chat_yearbook/samples/group.jsonl --positions 34 45 --show-text
 ```
+
+遇到多年记录，可先按月选读，再从一条线索追到别的年份。例如，样书中相机的几次出场，能通过篇章对应的日期串起来。
+
+```sh
+python3 scripts/chapters.py read chat_yearbook/samples/duo.jsonl --config chat_yearbook/samples/couple.book.json --highlights 2024 --limit 2 --show-text
+python3 scripts/chapters.py read chat_yearbook/samples/duo.jsonl --config chat_yearbook/samples/couple.book.json --positions 8 22 38 --context --show-text
+```
+
+`--show-text` 会把原文打印到当前终端。只在允许当前环境阅读原文时使用。更多方法见[如何选读、追踪和核实](references/storytelling.md)。
 
 ## 改进项目
 

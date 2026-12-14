@@ -23,6 +23,7 @@ from chat_yearbook.album import _html_pages
 from chat_yearbook.analysis import _aggregate
 from chat_yearbook.commands import SAMPLES
 from chat_yearbook.insights import captions
+from chat_yearbook.manuscript import term_audit
 from chat_yearbook.plates import select_plates
 from chat_yearbook.research import leads, passages
 
@@ -69,6 +70,147 @@ class StoryPlates(unittest.TestCase):
     @staticmethod
     def as_records(items):
         return [Record(m.at, m.who, m.text) for m in items]
+
+    def test_filtered_word_occurrences_stay_local(self):
+        rows = [
+            "面包",
+            "小面包",
+            "面包和面",
+            "面面包",
+            "面包店",
+            " 面 ",
+            "A PEN",
+            "a Pen and pen",
+            "面包店",
+            "别的词",
+        ]
+        tx = normalize(
+            Record(parse_time(1700000000 + i * 32 * 86400), str(i % 2), word)
+            for i, word in enumerate(rows)
+        )
+        cfg = dict(edition_draft(tx), terms=["面", "面包", "pen"])
+        original = resolve(tx, cfg)
+        self.assertEqual(term_audit(tx.messages, original)[0]["only_within"], {2: 4})
+        cfg["term_exclusions"] = {"面": ["面包"], "pen": ["A PeN"]}
+        book = resolve(tx, cfg)
+        audit = term_audit(tx.messages, book)
+        self.assertEqual([r["hits"] for r in audit], [3, 6, 1])
+        self.assertEqual(audit[0]["skipped"], 4)
+        stats = _aggregate(
+            tx, tx.messages, book.notes.terms, book.exact_terms, book.term_exclusions
+        )
+        self.assertEqual(
+            sum(sum(b["terms"].get("面", {}).values()) for b in stats["years"].values()), 3
+        )
+        self.assertEqual(
+            [n for p in passages(tx, book=book, track=1)["passages"] for n in p["matches"]],
+            [3, 4, 6],
+        )
+        self.assertEqual(
+            [
+                n
+                for p in passages(tx, book=book, track=1, person="P1")["passages"]
+                for n in p["matches"]
+            ],
+            [3],
+        )
+        with tempfile.TemporaryDirectory() as d:
+            compose(tx, Path(d) / "ok", config=cfg)
+            publication = (Path(d) / "ok/index.html").read_text(encoding="utf-8")
+            self.assertNotIn("A PeN", publication)
+            self.assertNotIn("面包店", publication)
+            self.assertIn("已排除易混用法", publication)
+        for bad in (
+            None,
+            [],
+            {"o": []},
+            {"面": ["面"]},
+            {"面": [1]},
+            {"面": "面包"},
+            {"面": ["包"]},
+            {"面": ["面包"] * 25},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(InputError):
+                resolve(tx, dict(cfg, term_exclusions=bad))
+        with self.assertRaises(InputError):
+            resolve(tx, dict(cfg, exact_terms=["面"]))
+        with self.assertRaises(InputError):
+            passages(self.tx, book=book, track=1)
+
+    def test_month_picks_context_and_exact_intervals(self):
+        rows = [
+            Record(parse_time(1700000000 + i * 41), str(i % 3), f"PRIVATE{i}", str(i))
+            for i in range(101)
+        ]
+        tx = normalize(rows)
+        monthly = leads(tx, clusters=0)["months"]
+        self.assertNotIn("PRIVATE", str(monthly))
+        starts = [r["start"] for group in monthly.values() for r in group.values()]
+        self.assertEqual(len(starts), len(set(starts)))
+        self.assertTrue(1 <= len(starts) <= 6)
+        context = passages(tx, positions=[26, 25, 25], context=True)
+        self.assertEqual([p["start"] for p in context["passages"]], [1, 25, 49])
+        self.assertEqual(
+            context["intervals"], [dict(before=25, after=26, seconds=41.0, calendar_days=0)]
+        )
+        self.assertNotIn("PRIVATE", str(context))
+        with self.assertRaises(InputError):
+            passages(tx, positions=list(range(1, 12)), context=True)
+        days = passages(self.tx, positions=[2, 3])["intervals"][0]
+        self.assertEqual((days["seconds"], days["calendar_days"]), (660.0, 1))
+        limited = leads(self.tx, since="2024-01-01", clusters=0)["months"]
+        self.assertFalse(any(k.startswith("2023") for k in limited))
+        self.assertTrue(all(not r["earlier"] for picks in limited.values() for r in picks.values()))
+
+    def test_balance_reports_interior_years_and_consistent_alias_palette(self):
+        records = []
+        for y, n in enumerate([2, 3, 1, 2], 2020):
+            for i in range(4):
+                records.append(
+                    Record(parse_time(f"{y}-01-01 00:00:0{i}"), "a" if i < n else "b", "msg")
+                )
+        tx = normalize(records)
+        cfg = edition_draft(tx)
+        plates = collection(tx, cfg)
+        for label in ("2021", "2022", "75.0%", "25.0%", "50.0%"):
+            self.assertIn(label, plates[5].body)
+        subset = collection(tx, dict(cfg, since="2022-01-01", until="2022-12-31"))
+        self.assertLess(subset[1].svg.index(">P1<"), subset[1].svg.index(">P2<"))
+        self.assertIn("#326595", subset[1].svg)
+        self.assertIn("#b44653", subset[1].svg)
+
+    def test_smart_hour_detail_preserves_hour_total(self):
+        for end, unit in ((659, "一分钟"), (734, "两分半"), (3599, "五分钟")):
+            tx = normalize(
+                [
+                    Record(parse_time(1700000000 + i), p, "ok")
+                    for i, p in [(0, "a"), (3, "b"), (end, "c"), (3600, "a")]
+                ]
+            )
+            plate = collection(tx, edition_draft(tx))[2]
+            self.assertEqual(plate.value, "3 条")
+            self.assertIn(unit, plate.svg)
+            self.assertEqual(
+                sum(
+                    int(t.text.split(" · ")[1].split()[0])
+                    for t in fromstring(plate.svg).findall(".//{*}rect/{*}title")
+                ),
+                3,
+            )
+
+    def test_directional_evidence(self):
+        tx, cfg = story("group")
+        book = resolve(tx, cfg)
+        report = coverage(tx, book)
+        self.assertGreater(report["pairs_with_mutual_replies"], 0)
+        self.assertEqual(
+            report["pairs_with_mutual_replies"] + len(report["one_way_replies"]),
+            report["pairs_with_replies"],
+        )
+        self.assertEqual(
+            report["months_with_messages"],
+            report["months_with_evidence"] + len(report["months_without_evidence"]),
+        )
 
     def test_exact_terms_cutoff_and_hour_boundary(self):
         plates = collection(self.tx, self.base)
