@@ -58,6 +58,16 @@ def _pair_histogram(num, label, title, sub, bins, series, names, headline, value
     return Plate(f"{num:02d}-{label}", f.finish(394), headline, value, body, note)
 
 
+def _share(fraction, digits=1):
+    """Keep ties distinct from narrow leads, even when rounding hides a single message."""
+    if fraction != 0.5 and abs(fraction - 0.5) <= 0.005:
+        digits = 2
+    label = f"{fraction:.{digits}%}"
+    if fraction != 0.5 and label == f"{0.5:.{digits}%}":
+        return "＞50%" if fraction > 0.5 else "＜50%"
+    return label
+
+
 def _two_circles(data, names):
     a, b = names
     total = data["summary"]["days"]
@@ -70,7 +80,8 @@ def _two_circles(data, names):
             f.items.append(
                 f'<circle cx="{x}" cy="240" r="81" stroke="{color}" stroke-width="25" fill="none" pathLength="100" stroke-dasharray="{amount:g} 100" transform="rotate(-90 {x} 240)"/>'
             )
-        f.text(x, 237, f"{part:.0f}%", BLUE, 32, "middle", True)
+        share = _share(n / total, 0)
+        f.text(x, 237, share, BLUE, 26 if len(share) > 4 else 32, "middle", True)
         f.text(x, 266, _label(names[a]), BLUE, 16, "middle")
         for offset, person, color, count in [(-11, a, BLUE, n), (11, b, PINK, total - n)]:
             f.text(
@@ -474,56 +485,80 @@ def _balance(data, names):
     buckets = data["years"] if len(data["years"]) > 1 else data["months"]
     if len(buckets) < 2:
         return None
-    f = Figure(6, "谁发的文字更多", "虚线是各占一半。百分数表示上方那个人的发言份额。")
-    keys = list(buckets)
-    tall = 368
-    f.box(LEFT, 230, RIGHT - LEFT, 1, LINE)
+    parts = []
+    for key, bucket in buckets.items():
+        n = bucket["by"].get(a, 0)
+        total = bucket["messages"]
+        parts.append((key, n / total, 2 * n - total))
+    # Keep the normal scale for most books. If the whole series is close to
+    # a draw, show the signed difference in messages and label both units.
+    peak = max(abs(gap) for _, _, gap in parts)
+    close = peak > 0 and all(abs(gap) * 50 <= buckets[k]["messages"] for k, _, gap in parts)
+    subject = _label(names[a])
+    if close:
+        subtitle = f"虚线为平分。纵轴为{subject}比对方多发的条数，百分数为其发言份额。"
+    else:
+        subtitle = f"虚线为平分。百分数为{subject}的发言份额。"
+    f = Figure(6, "谁发的文字更多", subtitle)
     f.items.append(
         '<path d="M34 230H786" stroke="#7b8587" stroke-width="1.5" stroke-dasharray="5 6"/>'
     )
-    f.text(LEFT, 119, _label(names[a]), BLUE, 17, bold=True)
+    f.text(LEFT, 119, subject, BLUE, 17, bold=True)
     f.text(LEFT, 338, _label(names[b]), PINK, 17, bold=True)
-    f.text(LEFT, 221, "50%", MUTED, 14)
-    step = 591 / (len(keys) - 1)
-    parts = []
+    f.text(LEFT, 221, "相差 0 条" if close else "50%", MUTED, 14)
+    step = 583 / (len(parts) - 1)
     points = []
-    for i, (key, bucket) in enumerate(buckets.items()):
-        frac = bucket["by"].get(a, 0) / bucket["messages"]
-        x = 172 + i * step
-        y = 230 - 204 * (frac - 0.5)
-        points.append(f"{x:.2f},{y:.2f}")
-        parts.append((x, y, frac))
-        if i % max(1, math.ceil(63 / step)) == 0:
-            f.text(x, tall, key if len(key) == 4 else f"{int(key[-2:])}月", MUTED, 15, "middle")
-    f.items.append(
-        f'<polyline points="{" ".join(points)}" fill="none" stroke="#809397" stroke-width="3"/>'
-    )
-    for i, (x, y, frac) in enumerate(parts):
-        color = BLUE if frac >= 0.5 else PINK
+    for i, (_, frac, gap) in enumerate(parts):
+        x = 167 + i * step
+        y = 230 - (76 * gap / peak if close else 204 * (frac - 0.5))
+        points.append((x, y))
+    path = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
+    f.items.append(f'<polyline points="{path}" fill="none" stroke="#809397" stroke-width="3"/>')
+    # Distribute labels evenly while always retaining the two endpoints.
+    last = len(parts) - 1
+    n_labels = last // math.ceil(68 / step)
+    labels = {round(i * last / n_labels) for i in range(n_labels + 1)}
+    for i, ((x, y), (key, frac, gap)) in enumerate(zip(points, parts)):
+        color = BLUE if gap > 0 else PINK if gap < 0 else MUTED
+        label = _share(frac, 2 if close else 1)
+        margin = f"{gap:+,} 条" if gap else "持平"
         f.items.append(
-            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5.5" fill="{color}"><title>{keys[i]} · {escape(names[a])} {frac:.1%}</title></circle>'
+            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5.5" fill="{color}"><title>{key} · {escape(names[a])} {label} · {margin}</title></circle>'
         )
-        if step > 42 or i in (0, len(keys) - 1):
-            f.text(x, y + 20 if frac < 0.5 else y - 12, f"{frac:.0%}", color, 15, "middle", True)
-    leads = [p[2] for p in parts if p[2] != 0.5]
-    count = sum((u - 0.5) * (v - 0.5) < 0 for u, v in zip(leads, leads[1:]))
-    low = min(range(len(parts)), key=lambda i: parts[i][2])
-    high = max(range(len(parts)), key=lambda i: parts[i][2])
+        if i in labels:
+            f.text(x, 368, key if len(key) == 4 else f"{int(key[-2:])}月", MUTED, 15, "middle")
+            f.text(x, y + 22 if gap < 0 else y - 12, label, color, 15, "middle", True)
+            if close:
+                f.text(x, y + 40 if gap < 0 else y - 30, margin, color, 14, "middle")
+    leads = [g for _, _, g in parts if g]
+    count = sum(u * v < 0 for u, v in zip(leads, leads[1:]))
+    low = min(range(len(parts)), key=lambda i: parts[i][1])
+    high = max(range(len(parts)), key=lambda i: parts[i][1])
     if low == high:
-        verdict = f"{_label(names[a])} 在这 {len(keys)} 期都占 {parts[low][2]:.1%}。"
+        verdict = f"{subject}在这 {len(parts)} 期都占 {_share(parts[low][1])}。"
+    elif close:
+        tight = min(abs(gap) for _, _, gap in parts)
+        verdict = f"{len(parts)} 期里，双方最多只差 {peak:,} 条文字。" + (
+            f"最接近的一期相差 {tight:,} 条。" if tight else "有的时段两个人发得一样多。"
+        )
     else:
         start, end = sorted((low, high))
-        verdict = f"{_date(keys[start])}，{_label(names[a])} 发出的文字占 {parts[start][2]:.1%}。到了 {_date(keys[end])}，这一比例是 {parts[end][2]:.1%}。"
-        if start > 0 and end < len(keys) - 1 and parts[0][2] == parts[-1][2]:
-            verdict += f"首尾两期都是 {parts[0][2]:.1%}。"
-
+        verdict = f"{_date(parts[start][0])}，{subject}发出的文字占 {_share(parts[start][1])}。到了 {_date(parts[end][0])}，这一比例是 {_share(parts[end][1])}。"
+        if start > 0 and end < len(parts) - 1 and parts[0][1] == parts[-1][1]:
+            verdict += f"首尾两期都是 {_share(parts[0][1])}。"
+    near = min(parts, key=lambda row: abs(row[1] - 0.5))
     return Plate(
         "06-balance",
-        f.finish(tall + 23),
+        f.finish(391),
         "有时换个人多说些" if count else "两个人各说了多少",
-        f"{count:,} 次换边" if count else f"{len(keys)} 期",
+        f"{count:,} 次换边" if count else f"{len(parts)} 期",
         verdict,
-        f"离半数最近的一期在 {_date(keys[min(range(len(parts)), key=lambda i: abs(parts[i][2] - 0.5))])}。图上的百分数是{_label(names[a])} 占当期的份额。",
+        f"{_date(near[0])}最接近平分，{subject}占 {_share(near[1])}。"
+        + (
+            f"正数表示{subject}多发的条数，负数表示少发的条数。"
+            if close
+            else "发言量相等的时段不计换边。"
+        ),
     )
 
 

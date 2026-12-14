@@ -54,6 +54,7 @@ FILES = (
             "model",
             "notes",
             "plates",
+            "progress",
             "report",
             "research",
             "scenes",

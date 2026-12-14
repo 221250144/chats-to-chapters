@@ -27,6 +27,7 @@ python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_
 - 看[导入约定](formats.md)和 `inspect` 返回的 `kind`、`first`、`last`、`skipped`、`duplicates`、`unmatched`。默认 UTC+08:00，P 编号按整份输入的首次发言顺序分配。聊天软件的文件行号不等于消息位置。
 - `prepare --mode couple|friendship|group` 设置模板。双人默认好友，群聊自动使用群聊版。只有两位发言人的群聊要在输入中保留 `conversation_type`。`--since` 与 `--until` 都含当天，默认全时段。`read` 和 `scenes` 建议沿用 `--config`，避免误读范围外的上下文。
 - `--clusters 4` 是默认设置。`0` 跳过聚类，适合先快速检查大文件。聚类只提供代表编号，可能跳过过短的片段。`--model-dir` 需自行准备可信的本地 [ONNX 编码器](reading.md#可选的本地向量检索)。这些模型用来检索，不生成文字。
+- `read` 和 `scenes` 可在 `--config` 下使用 `--progress work/progress.json`，记录输出过的正文片段。`--unseen` 在选取结果时跳过这些片段。`progress <输入文件> --config work/book.json --progress work/progress.json` 核对输出范围与书稿证据。统计范围始终以书稿为准。
 - `read` 按顺序输出完整片段。下一页传 `--after` 加上前一页的 `next_after` 值，返回 `null` 即结束。`--person` 筛选该成员出现过的片段，保留其他人的接话。`--limit` 每次 1 至 30 段。`read --positions 8 22 38` 可另外一次定位 1 至 30 个位置，合并同段，按时间排序，不与 `--after` 或 `--person` 混用。
 - `scenes` 支持 `--query` 检索、`--similar` 以某条所在段落找相似材料、`--at` 定位上下文。`--pair P1 P2` 筛选同段发言，加 `--quoted` 则要求双方之间至少有一个明确引用，原句可在更早的段落里。`links` 的每项按“引用位置、原句位置”排列。
 - `read`、`scenes`、`verify` 只有加 `--show-text` 才把原文打印到当前终端。`verify --show-text` 会把每篇解读和所用消息并列输出。注意屏幕、终端日志和智能体上下文。[完整取材指南](../references/storytelling.md)
@@ -51,7 +52,7 @@ python3 scripts/chapters.py build chat_yearbook/samples/duo.jsonl --config chat_
 | `plate` | 可选。`{"page": 4, "caption": "…"}`。同一篇只能对应一页，每个页码全书最多用一次。1 至 9 页，短文上限 72 字。 |
 | `quotes` | 允许展示的 `lines` 子集，递增、无重复。新书稿省略或设为 `[]` 均不摘录。兼容旧版无 `mode` 的配置，省略时沿用全部 `lines`。必须显式加 `--html-quotes` 或 `--include-quotes` 才展示。 |
 
-`verify` 会给出选词匹配检查 `term_audit`、无证据的月份和两人故事中的引用方向。可用 `read --highlights 2024` 选读各月，`read --track 1` 追踪书稿里第一个词，`read --positions 8 22 --context` 取相邻片段和指定位置间的时间差。[用法与例子](../references/storytelling.md)
+`verify` 会给出选词匹配检查 `term_audit`、无证据的月份和两人故事中的引用方向。可用 `read --highlights 2024 --spread --limit 12` 选读各月，`read --track 1` 追踪书稿里第一个词，`read --positions 8 22 --context` 取相邻片段和指定位置间的时间差。[用法与例子](../references/storytelling.md)
 
 `verify` 校验输入摘要、日期、人物、引用编号、重复篇章等。`--strict` 还要求有篇章、覆盖每个有记录年份、有多人时至少出现两位证据作者。跨天双人书须有变化篇。群聊须有小传，多人群聊还须有两人故事。`unprofiled` 列出尚未写小传的成员，`pairs_without_replies` 指出证据里缺少双方直接引用的组合。这些提示不自动判错。`year_pieces` 给出各年年记篇数，`cross_year_pieces` 列跨年篇号，`single_day_portraits` 列主角只有一天证据的小传。小传人数不超过 16 时，`unwritten_pairs` 列出小传人物中尚未合写的组合。`chart_plan` 预告全期九图标题和统计值，`story_pages` 是已有选文的页码。通过校验也要回看上下文，确认文字含义。[群聊示例](../chat_yearbook/samples/group.book.json)
 

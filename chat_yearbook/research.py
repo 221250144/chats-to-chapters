@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from .analysis import _matches, analyze
-from .discovery import discover
+from .discovery import callbacks, discover
 from .manuscript import edition_draft
 from .model import InputError
 from .report import _publish
@@ -128,8 +128,9 @@ def _duets(data, parts):
     return result
 
 
-def _monthly(tx, messages):
+def _monthly(tx, messages, *, start=None):
     """A bounded reading list per month. Prefer several dates over one long burst."""
+    first_pos = messages[0].pos if start is None else start
     result = {}
     for part in chunks(messages):
         people = {m.who for m in part}
@@ -137,7 +138,7 @@ def _monthly(tx, messages):
         targets = [
             m.target
             for m in part
-            if m.target and m.target >= messages[0].pos and tx.messages[m.target - 1].who != m.who
+            if m.target and m.target >= first_pos and tx.messages[m.target - 1].who != m.who
         ]
         if not turns and not targets:
             continue
@@ -272,6 +273,7 @@ def leads(tx, *, since="", until="", clusters=4, model_dir=None):
         "speakers": speakers,
         "directions": edges,
         "clusters": groups,
+        "callbacks": callbacks(messages),
         "trails": _trail(messages),
         "duets": _duets(data, chunks(messages)) if tx.kind == "group" else [],
     }
@@ -299,6 +301,7 @@ def prepare(tx, output, *, mode=None, since="", until="", clusters=4, model_dir=
         "months_with_candidates": len(index["months"]),
         "years": list(index["years"]),
         "clusters": len(index["clusters"]),
+        "callbacks": len(index["callbacks"]),
         "people": len(index["speakers"]),
     }
 
@@ -317,6 +320,8 @@ def passages(
     track=None,
     highlights=None,
     context=False,
+    spread=False,
+    exclude=(),
 ):
     """A cursor over complete chunks. Limit input size even for huge archives."""
     if type(limit) is not int or type(after) is not int or not 1 <= limit <= 30 or after < 0:
@@ -339,6 +344,8 @@ def passages(
         pattern = word.casefold()
         exact = word in book.exact_terms
         excluded = book.term_exclusions.get(word, ())
+    if spread and (highlights is None or after):
+        raise InputError("--spread 只用于 --highlights 取样，不与翻页游标合用。")
     if highlights is not None:
         if (
             person
@@ -347,13 +354,25 @@ def passages(
             or not any(m.day[:4] == highlights for m in items)
         ):
             raise InputError("--highlights 需指定本范围内有记录的四位年份，不能叠加成员过滤。")
-        months = _monthly(tx, items)
-        wanted = {
-            r["start"]
-            for month, picks in months.items()
-            if month[:4] == highlights
-            for r in picks.values()
-        }
+        filtered = tuple(m for m in items if m.day[:4] == highlights)
+        # Keep valid prior-year reply targets from the full scope of the book.
+        months = _monthly(tx, filtered, start=items[0].pos)
+        options = [
+            [r["start"] for r in picks.values() if r["start"] not in exclude]
+            for picks in months.values()
+        ]
+        options = [m for m in options if m]
+        if spread:
+            # Sample endpoints and evenly distributed eligible months, not just January.
+            n = min(limit, len(options))
+            indices = (
+                [len(options) // 2]
+                if n == 1
+                else [round(i * (len(options) - 1) / (n - 1)) for i in range(n)]
+            )
+            wanted = {options[i][0] for i in indices}
+        else:
+            wanted = {v for month in options for v in month}
     if after > items[-1].pos or (person and not any(m.who == person for m in items)):
         raise InputError("游标或成员不在此范围内。")
     if positions is not None:
@@ -380,6 +399,8 @@ def passages(
     result = []
     next_cursor = None
     for part in chunks(items):
+        if part[0].pos in exclude:
+            continue
         if positions is not None:
             if context and part[0].pos not in expanded:
                 continue
@@ -414,6 +435,13 @@ def passages(
             item["matches"] = hits
         result.append(item)
     response = {"passages": result, "next_after": next_cursor}
+    if highlights is not None:
+        response["selection"] = {
+            "spread": spread,
+            "eligible_months": len(options),
+            "returned_months": sorted({p["lines"][0]["time"][:7] for p in result}),
+            "eligible_passages": sum(map(len, options)),
+        }
     if positions is not None:
         ordered = sorted(selected)
         response["intervals"] = [

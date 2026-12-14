@@ -24,7 +24,7 @@ from chat_yearbook.analysis import _aggregate
 from chat_yearbook.commands import SAMPLES
 from chat_yearbook.insights import captions
 from chat_yearbook.manuscript import term_audit
-from chat_yearbook.plates import select_plates
+from chat_yearbook.plates import _balance, _share, select_plates
 from chat_yearbook.research import leads, passages
 
 FIXTURES = Path(__file__).resolve().parents[1] / "chat_yearbook" / "samples"
@@ -161,6 +161,33 @@ class StoryPlates(unittest.TestCase):
         limited = leads(self.tx, since="2024-01-01", clusters=0)["months"]
         self.assertFalse(any(k.startswith("2023") for k in limited))
         self.assertTrue(all(not r["earlier"] for picks in limited.values() for r in picks.values()))
+
+    def test_narrow_leads_show_differences_and_preserve_exact_ties(self):
+        years = {}
+        for year, n in enumerate([4978, 4968, 5007, 4953, 5049, 4996], 2020):
+            years[str(year)] = {"messages": 10000, "by": {"P1": n, "P2": 10000 - n}}
+        p = _balance({"years": years}, {"P1": "甘蓝", "P2": "青禾"})
+        self.assertEqual(p.value, "4 次换边")
+        for label in (
+            "49.78%",
+            "49.68%",
+            "50.07%",
+            "49.53%",
+            "50.49%",
+            "49.96%",
+            "-44 条",
+            "+98 条",
+        ):
+            self.assertIn(">" + label + "<", p.svg)
+        self.assertIn("98 条", p.body)
+        self.assertIn("8 条", p.body)
+        years["2021"] = {"messages": 200, "by": {"P2": 100, "P1": 100}}
+        p = _balance({"years": years}, {"P1": "a", "P2": "b"})
+        self.assertIn(">持平<", p.svg)
+        self.assertEqual(p.value, "4 次换边")
+        self.assertEqual(_share(0.5), "50.0%")
+        self.assertEqual(_share(0.500001), "＞50%")
+        self.assertEqual(_share(0.499999), "＜50%")
 
     def test_balance_reports_interior_years_and_consistent_alias_palette(self):
         records = []

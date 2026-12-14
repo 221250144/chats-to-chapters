@@ -11,6 +11,7 @@ from .manuscript import MODES, coverage, edition_draft, proofread, resolve, term
 from .model import InputError
 from .notes import load_config
 from .plates import select_plates
+from .progress import attach_progress
 from .research import passages, prepare
 
 SAMPLES = {
@@ -44,9 +45,19 @@ def add_commands(commands, source, dates):
     )
     page.add_argument("--track", type=int, help="按书稿中从 1 开始的选词序号，按时间回读命中片段")
     page.add_argument("--highlights", metavar="YYYY", help="选读这一年逐月挑出的候选片段")
+    page.add_argument(
+        "--spread", action="store_true", help="配合 --highlights 跨月份取样，每月最多一段"
+    )
+    page.add_argument("--progress", type=Path, help="有书稿时记录已输出的正文片段，不记录文字")
+    page.add_argument("--unseen", action="store_true", help="跳过进度文件中已有的片段")
     page.add_argument("--person", help="只读该成员参与的片段，例如 P3")
     page.add_argument("--limit", type=int, default=5, help="每批 1 至 30 段")
     page.add_argument("--show-text", action="store_true", help="将命中片段原文打印到当前终端")
+    progress = commands.add_parser(
+        "progress", parents=[source], help="查看已输出的片段、月份和未回读的书稿证据"
+    )
+    progress.add_argument("--config", type=Path, required=True, help="使用书稿绑定的来源和日期范围")
+    progress.add_argument("--progress", type=Path, required=True, help="本会话的回读进度路径")
     audit = commands.add_parser(
         "verify", parents=[source], help="核对书稿、引文位置、年代和成员覆盖"
     )
@@ -111,12 +122,19 @@ def edition_command(args):
             clusters=args.clusters,
             model_dir=args.model_dir,
         )
+    if args.action == "progress":
+        book = resolve(tx, load_config(args.config))
+        return attach_progress(args, tx, book.since, book.until).summary(book)
     if args.action == "read":
-        return passages(
+        book = resolve(tx, load_config(args.config)) if args.config is not None else None
+        progress = attach_progress(args, tx, book.since if book else "", book.until if book else "")
+        result = passages(
             tx,
             since=args.since,
             until=args.until,
-            book=resolve(tx, load_config(args.config)) if args.config is not None else None,
+            book=book,
+            exclude=progress.seen if args.unseen else (),
+            spread=args.spread,
             track=args.track,
             highlights=args.highlights,
             context=args.context,
@@ -126,6 +144,11 @@ def edition_command(args):
             positions=args.positions,
             show_text=args.show_text,
         )
+        if progress:
+            if args.show_text:
+                progress.record(result["passages"])
+            result["progress"] = progress.summary(book)
+        return result
     if args.action == "verify":
         book = resolve(tx, load_config(args.config))
         result = coverage(tx, book, strict=args.strict)

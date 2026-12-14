@@ -105,6 +105,7 @@ def find_scenes(
     one_per_year=False,
     limit=8,
     model_dir=None,
+    exclude=(),
 ) -> list[Scene]:
     """Return ranked passages. Pair means co-presence, or an explicit pair link with quoted."""
     if not isinstance(query, str) or (query and not query.strip()):
@@ -162,6 +163,8 @@ def find_scenes(
         candidates.sort(
             key=lambda s: (-len(s.links), -len({m.who for m in s.lines}), -len(s.lines))
         )
+    if exclude:
+        candidates = [s for s in candidates if s.lines[0].pos not in exclude]
     if one_per_year:
         found = {}
         for scene in candidates:

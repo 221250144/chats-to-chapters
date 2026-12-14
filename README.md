@@ -102,12 +102,16 @@ python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --pair P2 P
 python3 scripts/chapters.py read chat_yearbook/samples/group.jsonl --positions 34 45 --show-text
 ```
 
-遇到多年记录，可先按月选读，再从一条线索追到别的年份。例如，样书中相机的几次出场，能通过篇章对应的日期串起来。
+遇到多年记录，可以每月选读一段，再从一条线索追到别的年份。例如，样书中相机的几次出场，能通过篇章对应的日期串起来。
 
 ```sh
-python3 scripts/chapters.py read chat_yearbook/samples/duo.jsonl --config chat_yearbook/samples/couple.book.json --highlights 2024 --limit 2 --show-text
+python3 scripts/chapters.py read chat_yearbook/samples/duo.jsonl --config chat_yearbook/samples/couple.book.json --highlights 2024 --spread --limit 12 --show-text
 python3 scripts/chapters.py read chat_yearbook/samples/duo.jsonl --config chat_yearbook/samples/couple.book.json --positions 8 22 38 --context --show-text
 ```
+
+即使想不起当年的关键词，`prepare` 也会在 `leads.json` 的 `callbacks` 里配对相隔至少 30 天、用词相近的片段。作者可以从两端读起，看看后来的玩笑从哪里来。
+
+给 `read`、`scenes` 同时加上 `--config` 和 `--progress` 可以记录已经输出的片段。`--unseen` 会跳过这些片段。用 `progress` 查看覆盖了多少条文字、多少个月、哪些书稿证据还需要回读。进度文件存放在私人工作区，不写入聊天正文。
 
 `--show-text` 会把原文打印到当前终端。只在允许当前环境阅读原文时使用。更多方法见[如何选读、追踪和核实](references/storytelling.md)。
 

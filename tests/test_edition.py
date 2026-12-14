@@ -124,6 +124,171 @@ class EditionTests(unittest.TestCase):
         with self.assertRaises(InputError):
             compose(self.tx, self.tmp / "bad", config=cfg, include_quotes=True, html_quotes=True)
 
+    def test_spread_samples_across_months_without_breaking_paging(self):
+        tx = normalize(
+            Record(
+                parse_time(f"2024-{m:02d}-{d:02d} 10:00:0{i}"),
+                str(i % 2),
+                "message",
+                key=f"a{m}-{d}-{i}",
+                reply=f"a{m}-{d}-0" if i else "",
+            )
+            for m in range(1, 13)
+            for d in range(1, 6)
+            for i in range(3)
+        )
+        page = passages(tx, highlights="2024", limit=4)
+        self.assertEqual(page["selection"]["returned_months"], ["2024-01"])
+        self.assertTrue(page["next_after"])
+        sampled = passages(tx, highlights="2024", limit=4, spread=True)
+        self.assertEqual(
+            sampled["selection"]["returned_months"], ["2024-01", "2024-05", "2024-08", "2024-12"]
+        )
+        self.assertIsNone(sampled["next_after"])
+        monthly = passages(tx, highlights="2024", limit=12, spread=True)
+        self.assertEqual(len(monthly["passages"]), 12)
+        self.assertEqual(monthly["selection"]["eligible_months"], 12)
+        again = passages(
+            tx,
+            highlights="2024",
+            limit=12,
+            spread=True,
+            exclude={p["start"] for p in monthly["passages"]},
+        )
+        self.assertEqual(len(again["passages"]), 12)
+        self.assertTrue(all(p not in monthly["passages"] for p in again["passages"]))
+        with self.assertRaises(InputError):
+            passages(tx, spread=True)
+        with self.assertRaises(InputError):
+            passages(tx, spread=True, highlights="2024", after=3)
+        solo = normalize([Record(parse_time("2024-02-02 07:00:00"), "a", "message")])
+        self.assertEqual(passages(solo, highlights="2024", spread=True)["passages"], [])
+
+    def test_progress_across_commands_is_scoped_redacted_and_unique(self):
+        receipt = self.tmp / "seen.json"
+        config = SAMPLES / "couple.book.json"
+        args = (self.source, "--config", config, "--progress", receipt)
+        status = run("progress", *args)
+        self.assertEqual(status["shown_messages"], 0)
+        self.assertGreater(status["unseen_evidence_count"], 0)
+        self.assertFalse(receipt.exists())
+        self.assertNotIn("text", run("read", *args, "--positions", 2)["passages"][0]["lines"][0])
+        run("scenes", *args, "--at", 2)
+        self.assertFalse(receipt.exists())
+        first = run("read", *args, "--positions", 1, 2, "--show-text")
+        self.assertEqual(first["progress"]["shown_messages"], 4)
+        self.assertEqual(first["progress"]["shown_passages"], 1)
+        self.assertEqual(run("scenes", *args, "--at", 2, "--unseen", "--show-text"), [])
+        run("scenes", *args, "--at", 3, "--show-text")
+        self.assertEqual(run("progress", *args)["shown_messages"], 4)
+        more = run("scenes", *args, "--at", 5, "--show-text")
+        self.assertTrue(more[0]["lines"])
+        self.assertEqual(
+            run("read", *args, "--positions", 3, 7, "--unseen", "--show-text")["passages"], []
+        )
+        self.assertEqual(run("progress", *args)["shown_messages"], 7)
+        found = run("scenes", *args, "--similar", 1, "--unseen", "--limit", 1, "--show-text")
+        self.assertTrue(found)
+        self.assertGreater(found[0]["start"], 7)
+        # No --after required. Repeated requests skip all registered chunks.
+        for _ in range(100):
+            current = run("read", *args, "--unseen", "--limit", 2, "--show-text")
+            if not current["passages"]:
+                break
+        self.assertFalse(current["passages"])
+        finished = run("progress", *args)
+        self.assertEqual(finished["shown_messages"], len(self.tx.messages))
+        for key in ("messages", "passages", "days", "months"):
+            self.assertEqual(finished[f"shown_{key}"], finished[f"total_{key}"])
+        self.assertEqual(finished["unseen_evidence"], [])
+        self.assertEqual(finished["unseen_evidence_count"], 0)
+        decoded = json.loads(receipt.read_text(encoding="utf-8"))
+        self.assertEqual(set(decoded), {"source_sha256", "since", "until", "starts", "format"})
+        self.assertEqual(len(decoded["starts"]), finished["total_passages"])
+        self.assertNotIn("明早", receipt.read_text(encoding="utf-8"))
+        self.assertNotIn("相机", str(finished))
+        self.assertNotIn(self.tx.digest, str(finished))
+        original = receipt.read_bytes()
+        other = self.tmp / "changed.json"
+        other.write_text(
+            json.dumps(dict(edition_draft(self.tx), since="2024-01-01")), encoding="utf-8"
+        )
+        run(
+            "read", self.source, "--config", other, "--progress", receipt, "--show-text", error=True
+        )
+        run(
+            "progress",
+            SAMPLES / "group.jsonl",
+            "--config",
+            SAMPLES / "group.book.json",
+            "--progress",
+            receipt,
+            error=True,
+        )
+        self.assertEqual(receipt.read_bytes(), original)
+
+    def test_progress_rejects_corruption_and_does_not_assume_consent(self):
+        config = SAMPLES / "couple.book.json"
+        receipt = self.tmp / "status.json"
+        args = (self.source, "--config", config, "--progress", receipt)
+        run("read", self.source, "--unseen", error=True)
+        run("read", self.source, "--progress", receipt, "--show-text", error=True)
+        self.assertFalse(receipt.exists())
+        run("read", *args, "--show-text", "--limit", 1)
+        valid = json.loads(receipt.read_text(encoding="utf-8"))
+        for blob in (
+            "bad data",
+            "{}",
+            json.dumps(self.cfg),
+            json.dumps(dict(valid, starts=[2])),
+            json.dumps(dict(valid, starts=[1, 1])),
+            json.dumps(dict(valid, starts=[True])),
+        ):
+            receipt.write_text(blob, encoding="utf-8")
+            run("read", *args, "--show-text", error=True)
+            self.assertEqual(receipt.read_text(encoding="utf-8"), blob)
+        receipt.unlink()
+        try:
+            receipt.symlink_to(config)
+        except OSError:
+            self.skipTest("symlinks unavailable")
+        run("read", *args, "--show-text", error=True)
+
+    def test_progress_respects_scope_and_does_not_record_failed_output(self):
+        receipt = self.tmp / "private" / "progress.json"
+        cfg = self.tmp / "c.json"
+        cfg.write_text(
+            json.dumps(dict(edition_draft(self.tx), since="2024-01-01")), encoding="utf-8"
+        )
+        args = (self.source, "--config", cfg, "--progress", receipt)
+        with patch("builtins.print", side_effect=[BrokenPipeError(), None]):
+            self.assertEqual(main(list(map(str, ("read", *args, "--show-text")))), 1)
+        self.assertFalse(receipt.exists())
+        out = run("read", *args, "--highlights", "2024", "--spread", "--limit", 12, "--show-text")
+        self.assertNotIn("2023", out["progress"]["years"])
+        exact = sum(m.day[:4] >= "2024" for m in self.tx.messages)
+        self.assertEqual(run("progress", *args)["total_messages"], exact)
+        self.assertEqual(
+            out["progress"]["shown_passages"], len(out["selection"]["returned_months"])
+        )
+
+    def test_unprompted_callbacks_skip_common_terms_and_never_store_text(self):
+        rows = []
+        for month in range(1, 16):
+            day = f"{2021 + (month - 1) // 12}-{1 + (month - 1) % 12:02d}-07"
+            for name, text in (("a", "每天散散步"), ("b", "散步的时候")):
+                payload = text + ("折叠的纸飞机" if month in (1, 15) else "")
+                rows.append(Record(parse_time(day + " 10:30:00"), name, payload))
+        tx = normalize(rows)
+        result = leads(tx, clusters=0)["callbacks"]
+        self.assertEqual(len(result), 1)
+        self.assertEqual((result[0]["before"], result[0]["after"]), (1, 29))
+        self.assertGreaterEqual(result[0]["shared_terms"], 2)
+        self.assertGreater(result[0]["days"], 365)
+        self.assertNotIn("纸飞机", str(result))
+        self.assertEqual(leads(tx, since="2021-02-01", clusters=0)["callbacks"], [])
+        self.assertEqual(leads(tx, until="2021-01-31", clusters=0)["callbacks"], [])
+
     def test_scoped_track_highlights_and_intervals(self):
         cfg = dict(edition_draft(self.tx), terms=["相机"], since="2024-01-01")
         book = self.tmp / "b.json"

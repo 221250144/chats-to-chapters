@@ -11,6 +11,7 @@ from .adapters import FORMATS, load
 from .commands import add_commands, edition_command, reading_scope
 from .model import InputError
 from .notes import draft, load_config
+from .progress import attach_progress
 from .report import export
 from .scenes import find_scenes
 
@@ -36,6 +37,8 @@ def _parser():
         "scenes", parents=[source, dates], help="按话题、编号或引用定位片段"
     )
     scenes.add_argument("--config", type=Path, help="使用书稿绑定的来源和日期范围")
+    scenes.add_argument("--progress", type=Path, help="有书稿时记录已输出的正文片段，不记录文字")
+    scenes.add_argument("--unseen", action="store_true", help="跳过进度文件中已有的片段")
     modes = scenes.add_mutually_exclusive_group()
     modes.add_argument("--query", default="", help="输入检索词或一段描述")
     modes.add_argument("--similar", type=int, metavar="N", help="找与第 N 条所在片段相似的其他片段")
@@ -77,7 +80,7 @@ def _demo(root):
 
 
 def _run(args):
-    if args.action in ("prepare", "verify", "read", "build", "showcase"):
+    if args.action in ("prepare", "verify", "read", "build", "showcase", "progress"):
         return edition_command(args)
     if args.action == "demo":
         return _demo(args.output)
@@ -118,8 +121,10 @@ def _run(args):
             include_quotes=args.include_quotes,
         )["summary"]
     since, until = reading_scope(tx, args)
+    progress = attach_progress(args, tx, since, until)
     matches = find_scenes(
         tx,
+        exclude=progress.seen if args.unseen else (),
         query=args.query,
         similar=args.similar,
         at=args.at,
@@ -131,14 +136,19 @@ def _run(args):
         limit=args.limit,
         model_dir=args.model_dir,
     )
-    return [s.as_dict(show_text=args.show_text) for s in matches]
+    result = [s.as_dict(show_text=args.show_text) for s in matches]
+    if progress and args.show_text:
+        progress.record(result)
+    return result
 
 
 def main(argv=None):
     args = _parser().parse_args(argv)
     try:
         result = _run(args)
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), flush=True)
+        if getattr(args, "receipt", None):
+            args.receipt.save()
     except InputError as error:
         print(f"输入错误 · {error}", file=sys.stderr)
         return 2
