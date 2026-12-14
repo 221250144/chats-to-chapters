@@ -74,7 +74,7 @@ def analyze(
     return _aggregate(transcript, transcript.select(since, until), terms)
 
 
-def _aggregate(transcript, messages, terms):
+def _aggregate(transcript, messages, terms, exact_terms=()):
     """Compute a contiguous, non-empty slice without copying the surrounding source."""
     patterns = _terms(terms)
     days = {}
@@ -100,7 +100,7 @@ def _aggregate(transcript, messages, terms):
         if patterns:
             text = m.text.casefold()
             for term, pattern in patterns.items():
-                if pattern in text:
+                if pattern == text.strip() if term in exact_terms else pattern in text:
                     for bucket in (year, month):
                         bucket["terms"].setdefault(term, Counter())[p] += 1
 

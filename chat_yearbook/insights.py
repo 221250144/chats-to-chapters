@@ -22,9 +22,32 @@ def captions(data, names):
     weekday = data["weekdays"].index(max(data["weekdays"]))
     h = data["hours"][hour]
     w = data["weekdays"][weekday]
-    first = max(people, key=lambda p: people[p]["first"])
-    last = max(people, key=lambda p: people[p]["last"])
-    starter = max(people, key=lambda p: people[p]["starts"])
+
+    def leaders(field, label):
+        top = max(v[field] for v in people.values())
+        names = [display(p) for p, v in people.items() if v[field] == top]
+        if len(names) == 1:
+            return f"{names[0]} {label} {top:,} 次"
+        if len(names) == 2:
+            return f"{'、'.join(names)} 各{label} {top:,} 次"
+        return f"有 {len(names):,} 人并列，各{label} {top:,} 次"
+
+    top_month = data["months"][month]["messages"]
+    month_count = sum(v["messages"] == top_month for v in data["months"].values())
+    month_text = (
+        f"{month.replace('-', '.')} 最多，有 {top_month:,} 条"
+        if month_count == 1
+        else f"有 {month_count} 个月并列最多，各有 {top_month:,} 条"
+    )
+    top_weeks = [DAY_NAMES[i] for i, v in enumerate(data["weekdays"]) if v == w]
+    week_caption = f"星期{top_weeks[0]}" if len(top_weeks) == 1 else f"{len(top_weeks)} 天并列"
+    week_text = "、".join("周" + v for v in top_weeks) + ("各" if len(top_weeks) > 1 else "共")
+    streak = summary["longest_streak"]
+    run = (
+        f"最长连续聊了 {streak:,} 天。"
+        if streak > 1
+        else f"这段记录有 {len(days):,} 个日期留下文字。"
+    )
     gaps = [p for p in people if people[p]["median_gap_seconds"] is not None]
     edges = data["edges"]
 
@@ -58,12 +81,12 @@ def captions(data, names):
         (
             "日历上有光的格子",
             f"{summary['days']:,} 天",
-            f"{peak.replace('-', '.')} 留下 {days[peak]['messages']:,} 条文字。最长的一段，连续 {summary['longest_streak']:,} 天都有消息。",
+            f"{peak.replace('-', '.')} 留下 {days[peak]['messages']:,} 条文字。{run}",
         ),
         (
             "把日子一页页翻过",
             f"{summary['messages']:,} 条",
-            f"在 {len(years)} 个有记录的年份里，{month.replace('-', '.')} 的文字最多，一个月有 {data['months'][month]['messages']:,} 条。",
+            f"一共 {len(data['months']):,} 个月有记录，{month_text}。",
         ),
         (
             "一天里的相逢",
@@ -72,18 +95,18 @@ def captions(data, names):
         ),
         (
             "星期几最热闹",
-            f"星期{DAY_NAMES[weekday]}",
-            f"所有周{DAY_NAMES[weekday]}加起来有 {w:,} 条文字。周六和周日合计 {sum(data['weekdays'][5:]):,} 条。",
+            week_caption,
+            f"{week_text}有 {w:,} 条文字。周六和周日合计 {sum(data['weekdays'][5:]):,} 条。",
         ),
         (
             "开头一句，收尾一句",
             f"{summary['shared_days']:,} 天",
-            f"有 {summary['shared_days']:,} 天有多人发言。所有记录中，{display(first)} 发了 {people[first]['first']:,} 次首句，{display(last)} 发了 {people[last]['last']:,} 次末句。",
+            f"有 {summary['shared_days']:,} 天有多人发言。{leaders('first', '开头')}，{leaders('last', '收尾')}。",
         ),
         (
-            "隔了一阵，又聊起来",
+            "下一段从谁开始",
             f"{summary['sessions']:,} 段",
-            f"跨过午夜，或停下来至少半小时，再有人开口便算新的一段。其中 {people[starter]['starts']:,} 段从 {display(starter)} 开始。",
+            f"跨日或停下半小时后重新开口，算新的一段。{leaders('starts', '开场')}。",
         ),
         ("两句话之间", f"{sum(v['switches'] for v in people.values()):,} 次", gap_body),
         ("接住哪一句", f"{summary['quotes']:,} 次", edge_body),

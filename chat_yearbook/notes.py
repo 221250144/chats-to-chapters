@@ -48,7 +48,7 @@ def _string(value, width):
     return value
 
 
-def validate(transcript: Transcript, config: dict, *, since="", until="") -> Notes:
+def validate(transcript: Transcript, config: dict, *, since="", until="", _limit=12) -> Notes:
     base = draft(transcript)
     if not isinstance(config, dict) or set(config) - set(base):
         raise InputError("解读配置有未知字段或结构不符。")
@@ -77,10 +77,10 @@ def validate(transcript: Transcript, config: dict, *, since="", until="") -> Not
         lines = reading["lines"]
         if (
             not isinstance(lines, list)
-            or not 1 <= len(lines) <= 12
+            or not 1 <= len(lines) <= _limit
             or any(type(v) is not int or not first <= v <= last for v in lines)
         ):
-            raise InputError(f"第 {i} 段需引用 1 至 12 个所选日期内的消息编号。")
+            raise InputError(f"第 {i} 段需引用 1 至 {_limit} 个所选日期内的消息编号。")
         if lines != sorted(set(lines)):
             raise InputError(f"第 {i} 段的引文编号需递增、无重复。")
         result.append(

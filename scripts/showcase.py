@@ -47,14 +47,15 @@ def main():
     check_samples()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        results = showcase(root, album=args.preview)
+        results = showcase(root)
         files = {f"examples/books/{key}.html": root / key / "index.html" for key in SAMPLES}
         if args.preview:
             preview(root)
+            showcase(root / "print", "group", album=True)
             files.update(
                 {
                     "docs/preview/editions.png": root / "editions.png",
-                    "docs/preview/album.png": root / "group" / "contact.png",
+                    "docs/preview/album.png": root / "print" / "group" / "contact.png",
                 }
             )
         for name, source in files.items():

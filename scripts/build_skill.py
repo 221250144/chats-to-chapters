@@ -12,12 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "chats-to-chapters"
 SAMPLES = {
-    "chat_yearbook/samples/couple.book.json": "645fc718d80a3c90d5c3088688dcb283eaca6d38be8a18e405f8b41126121861",
+    "chat_yearbook/samples/couple.book.json": "99e89f671e08b03f873f263ff241b2ddbb3a61783ab79b878dab5c800cab55ec",
     "chat_yearbook/samples/duo.json": "41aac497c6d27ce7b43d28389e5bc6a2fe0e9cf320a6b666bc55c99dcc633695",
     "chat_yearbook/samples/duo.jsonl": "8ba842735850bf811d0cba3f6c801baddd9c43c8d3e1469b26147efb7f2f49fb",
-    "chat_yearbook/samples/friendship.json": "556004754526a42497b50b43bef463f95d2b5404b695b46031f765a91002edb8",
+    "chat_yearbook/samples/friendship.json": "22680bcea1536940af2808237b2f5f52dbaf3cb729fad8505b465201b9428199",
     "chat_yearbook/samples/friendship.jsonl": "0e641df6f3d4485ac0dff5371a968aae7bd4fdcddf176e52dfed21d8af4bd127",
-    "chat_yearbook/samples/group.book.json": "1401c0f5be14330e754de6dab577cc20a88127548487744e66cf68cb8decbfd1",
+    "chat_yearbook/samples/group.book.json": "86fe2c34a848a4f5f9359618d63dd7f02af82e196da54cf9307638f674ae00b1",
     "chat_yearbook/samples/group.json": "02ad11adebfc5eb12f22c240cd7bd019f96f528ee732148e5844026037fc8647",
     "chat_yearbook/samples/group.jsonl": "7fbbee38077fd7e624de70709fbd1519812434f58ecf1f1411e6ddad66b48c78",
 }
@@ -53,6 +53,7 @@ FILES = (
             "manuscript",
             "model",
             "notes",
+            "plates",
             "report",
             "research",
             "scenes",

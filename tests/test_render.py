@@ -108,6 +108,39 @@ class PrintedBooks(unittest.TestCase):
                                 self.assertEqual(
                                     page.evaluate("document.documentElement.scrollWidth"), width
                                 )
+                                self.assertEqual(
+                                    page.locator(".plot:visible").evaluate_all(
+                                        "xs=>xs.map(x=>x.scrollWidth-x.clientWidth)"
+                                    ),
+                                    [0] * 9,
+                                )
+                                page.click("#focus-day")
+                                self.assertEqual(
+                                    page.input_value("#from-day"), page.input_value("#to-day")
+                                )
+                                self.assertTrue(page.is_visible("#periods"))
+                                self.assertIn(
+                                    "1 天里", page.locator(".period-card p").first.inner_text()
+                                )
+                                page.click("#peak-range")
+                                page.locator(".mini:visible span").first.click()
+                                self.assertIn(
+                                    "月", page.locator(".month-value:visible").first.inner_text()
+                                )
+                                page.click("#fig-1 .expand:visible")
+                                self.assertEqual(page.locator("#viewer[open] svg").count(), 1)
+                                page.click("#next")
+                                self.assertIn("02", page.inner_text("#counter"))
+                                page.keyboard.press("Escape")
+                                self.assertFalse(page.is_visible("#viewer"))
+                                if key == "group":
+                                    page.select_option("#year", "all")
+                                    self.assertEqual(page.locator(".duets:visible a").count(), 6)
+                                    page.locator(".duets:visible a").last.click()
+                                    self.assertTrue(page.is_visible("#story-14"))
+                                    self.assertEqual(
+                                        page.locator("h3:focus").inner_text(), "从价签想到推荐卡"
+                                    )
                                 self.assertEqual(self.errors, [])
                             finally:
                                 page.close()
@@ -140,5 +173,54 @@ class PrintedBooks(unittest.TestCase):
                         self.assertGreater(
                             max(ImageStat.Stat(im.crop((40, 860, 1730, 1820))).stddev), 5
                         )
+            from playwright.sync_api import sync_playwright
+
+            self.assertEqual(results["group"]["illustrated_pages"], list(range(1, 10)))
+            self.assertEqual(report.outline[0].title, "从卖书到换书")
+            # The entire gallery has to travel with the HTML, even if all siblings are gone.
+            isolated = base / "copied.html"
+            isolated.write_bytes((root / "index.html").read_bytes())
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=os.getenv("CHAPTERS_BROWSER") or None)
+                try:
+                    page = browser.new_page(viewport={"width": 320, "height": 700}, offline=True)
+                    errors = []
+                    page.on("pageerror", lambda e: errors.append(str(e)))
+                    page.on(
+                        "request",
+                        lambda r: (
+                            errors.append(r.url[:20])
+                            if r.url.startswith(("https:", "http:"))
+                            else None
+                        ),
+                    )
+                    page.set_default_timeout(5000)
+                    page.goto(isolated.as_uri())
+                    page.click("#gallery")
+                    for _ in range(9):
+                        page.locator("#frame img").evaluate("n=>n.decode()")
+                        self.assertEqual(
+                            page.locator("#frame img").evaluate("n=>n.naturalWidth"), 1800
+                        )
+                        self.assertTrue(
+                            page.locator("#viewer").evaluate("n=>n.clientWidth===n.scrollWidth")
+                        )
+                        page.click("#next")
+                    self.assertIn("01", page.inner_text("#counter"))
+                    page.click("#zoom")
+                    self.assertIn("适应", page.inner_text("#zoom"))
+                    page.keyboard.press("ArrowLeft")
+                    with page.expect_download() as download:
+                        page.click("#save")
+                    item = download.value
+                    self.assertTrue(item.suggested_filename.startswith("09-"))
+                    self.assertEqual(
+                        item.path().read_bytes(),
+                        (root / "png" / item.suggested_filename).read_bytes(),
+                    )
+                    page.click("#close")
+                    self.assertEqual(errors, [])
+                finally:
+                    browser.close()
             with Image.open(root / "contact.png") as im:
                 self.assertEqual(im.size, (1128, 1488))

@@ -12,19 +12,29 @@ from .edition import STYLES, asset
 from .figures import short
 from .insights import captions, observations
 from .model import InputError
+from .plates import Plate
 
 
-def _page(i, book, stats, chart, item, note):
+def _page(i, book, stats, chart, item, note, piece=None):
     title, value, body = item
     start = stats["period"]["start"][:10].replace("-", ".")
     end = stats["period"]["end"][:10].replace("-", ".")
+    if piece:
+        heading = short(piece.title, 17)
+        compact = "compact" if len(heading) > 10 else ""
+        detail = f"""<h1 class="{compact}">{escape(heading)}</h1>
+        <div class="prose">{escape(piece.caption)}</div>
+        <div class="data-line"><b>{escape(title)}</b><span>{escape(value)}</span></div>"""
+        extra = ""
+    else:
+        detail = f'<h1>{escape(title)}</h1><div class="value">{escape(value)}</div>'
+        extra = f'<div class="measure"><b>侧记</b><span>{escape(note)}</span></div>'
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
     <style>{asset("album.css")}</style></head><body class="{book.mode}">
-    <section><header>聊以成书　/　{STYLES[book.mode][0]}<b>{i:02d}　/　09</b></header>
-    <div class="art">{asset(book.mode + ".svg")}</div><h1>{escape(title)}</h1>
-    <div class="value">{escape(value)}</div><p class="body">{escape(body)}</p>
-    <div class="chart">{chart}</div><div class="measure"><b>侧记</b><span>{escape(note)}</span></div>
+    <section class="{"illustrated" if piece else "plain"}"><header>聊以成书　/　{STYLES[book.mode][0]}<b>{i:02d}　/　09</b></header>
+    <div class="art">{asset(book.mode + ".svg")}</div>{detail}<p class="body">{escape(body)}</p>
+    <div class="chart">{chart}</div>{extra}
     <footer>{escape(short(book.notes.title, 20))}<span>{start}　—　{end}</span></footer>
     </section></body></html>"""
 
@@ -55,16 +65,27 @@ def _month_map(stats):
     return f.finish(y + 14)
 
 
-def _html_pages(book, stats, charts):
-    details = captions(stats, book.notes.aliases)
-    for i, (chart, item, note) in enumerate(zip(charts.values(), details, observations(stats)), 1):
+def _html_pages(book, stats, charts, with_stories=False):
+    if isinstance(charts, dict):
+        # Compatibility with callers rendering the original statistics suite.
+        charts = [
+            Plate(k, v, *desc, note)
+            for (k, v), desc, note in zip(
+                charts.items(), captions(stats, book.notes.aliases), observations(stats)
+            )
+        ]
+    stories = {piece.page: piece for piece in book.pieces if with_stories and piece.page}
+    for i, plate in enumerate(charts, 1):
+        item = (plate.title, plate.value, plate.body)
+        chart = plate.svg
+        note = plate.note
         if i == 1 and int(stats["period"]["end"][:4]) - int(stats["period"]["start"][:4]) >= 4:
             chart = _month_map(stats)
         # Do not repeat the figure number in the inner SVG.
         chart = re.sub(r"(<text [^>]*>)\d{2}(</text>)", r"\1\2", chart, count=1).replace(
             '<text x="82" y="40"', '<text x="34" y="40"'
         )
-        yield _page(i, book, stats, chart, item, note)
+        yield _page(i, book, stats, chart, item, note, stories.get(i))
 
 
 def _rasterize(pages):
@@ -87,11 +108,17 @@ def _rasterize(pages):
                       const box = s=>el(s).getBoundingClientRect();
                       return document.documentElement.scrollWidth===900 &&
                         box('.body').bottom<box('.chart').top &&
-                        box('.chart').bottom<box('.measure').top &&
+                        box('.chart').bottom<box(el('.measure') ? '.measure':'footer').top &&
+                        (!el('.prose') || (box('.prose').bottom < box('.data-line').top &&
+                        box('.prose').top >= box('.art').bottom &&
+                        box('h1').bottom <= box('.prose').top && box('.data-line').bottom <= box('.body').top)) &&
+                        box('h1').right < box('.art').left &&
+                        (!el('.measure') || box('.measure').bottom<box('footer').top) &&
+                        [...document.querySelectorAll('.body, .measure, .prose, .data-line, footer, h1')].every(n=>n.scrollWidth<=n.clientWidth+1) &&
                         box('footer').right<=900;
                     }""")
                     if not fits:
-                        raise InputError(f"图册第 {index} 页超出边界，请缩短别名或标题。")
+                        raise InputError(f"图册第 {index} 页超出边界，请缩短别名、标题或图册短文。")
                     yield page.screenshot(type="png")
             finally:
                 browser.close()
@@ -101,7 +128,7 @@ def _rasterize(pages):
         ) from None
 
 
-def render_album(dest, book, stats, charts):
+def render_album(dest, book, stats, charts, *, with_stories=False):
     """Make nine 1800×2400 plates and a pixel-matched, bookmarked 9-page PDF."""
     try:
         from PIL import Image, ImageStat
@@ -120,7 +147,11 @@ def render_album(dest, book, stats, charts):
     canvas.setAuthor("Chats to Chapters")
     canvas.setTitle(book.notes.title)
     with zipfile.ZipFile(dest / "plates.zip", "w") as archive:
-        for i, (raw, key) in enumerate(zip(_rasterize(_html_pages(book, stats, charts)), charts)):
+        stories = {p.page: p for p in book.pieces if with_stories and p.page}
+        for i, (raw, plate) in enumerate(
+            zip(_rasterize(_html_pages(book, stats, charts, with_stories)), charts)
+        ):
+            key = plate.key
             name = key + ".png"
             with Image.open(BytesIO(raw)) as frame:
                 if frame.size != (1800, 2400) or max(ImageStat.Stat(frame).stddev) < 4:
@@ -130,7 +161,7 @@ def render_album(dest, book, stats, charts):
             (pngs / name).write_bytes(raw)
             archive.writestr(zipfile.ZipInfo(name), raw)
             canvas.bookmarkPage(key)
-            canvas.addOutlineEntry(captions(stats, book.notes.aliases)[i][0], key)
+            canvas.addOutlineEntry(stories[i + 1].title if i + 1 in stories else plate.title, key)
             canvas.drawImage(ImageReader(BytesIO(raw)), 0, 0, width=540, height=720)
             canvas.showPage()
     canvas.save()

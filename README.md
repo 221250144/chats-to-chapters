@@ -45,7 +45,15 @@ Windows PowerShell 可以使用 `git clone https://github.com/221250144/chats-to
 python3 scripts/chapters.py showcase -o out/books
 ```
 
-双击 `out/books/couple/index.html`、`out/books/friendship/index.html` 或 `out/books/group/index.html`。三本书都能按年切换统计，翻看跨年故事，对比两年的月度分布。群聊还可以筛选人物和两人组合。
+双击 `out/books/couple/index.html`、`out/books/friendship/index.html` 或 `out/books/group/index.html`。从篇目进入故事，或点日历里有故事的日期，跳回那一天。可以对比两年的月度分布，也能选一段时间，与其余日子比较。手机上点「放大查阅」可看细节。
+
+| 书里的九张图 | 各自会讲什么 |
+| --- | --- |
+| 情侣 | 谁先开口、谁收尾、聊到几点、同一句话何时出现在两个人的聊天里 |
+| 好友 | 没有记录的日子前后、发言份额的变化、两位朋友各自用了哪些词 |
+| 群聊 | 最热闹的一小时、谁在同一天发言、谁明确引用过谁。人物下方可翻看双人故事 |
+
+图表会随数据变化。比如没有引用信息的 CSV 会换用其他图。双人之间连续发言，只计算相邻消息的时间差。
 
 要生成高清九图和 PDF，可在独立环境里安装可选依赖。需要可用的中文字体。
 
@@ -58,7 +66,9 @@ python3 -m venv .venv
 
 ![旧书摊样书的九张竖版图，包含日历、年度、时段、首尾句、引用与共同话题](docs/preview/album.png)
 
-图册包含 9 张 1800 × 2400 的 PNG、九宫格、图片压缩包和 9 页 PDF。图册展示统计、主题词和代称，故事及获准的原句留在 HTML 和 Markdown 里。
+图册包含 9 张 1800 × 2400 的 PNG、九宫格、图片压缩包和 9 页 PDF。在带图册的 HTML 里点「翻阅全册九图」，可以翻页和保存高清图片。网页可单独复制。
+
+三本样书的 `showcase --album` 使用审核过的虚构故事图注。给自己的书出图时，`build --album` 只配统计旁注。`build --story-album` 会把作者选定的篇名和小故事排进图册。两者都不会自动加入原句。[查看图册写法](references/visualization.md)
 
 ## 换成自己的记录
 
@@ -89,8 +99,7 @@ python3 scripts/chapters.py build ../private/chat.jsonl -o ../private/stats
 
 ```sh
 python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --pair P2 P3 --quoted --one-per-year
-python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 34 --show-text
-python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 45 --show-text
+python3 scripts/chapters.py read chat_yearbook/samples/group.jsonl --positions 34 45 --show-text
 ```
 
 ## 改进项目
@@ -100,7 +109,7 @@ python3 scripts/chapters.py scenes chat_yearbook/samples/group.jsonl --at 45 --s
 | 调整智能体的写法 | [Skill](SKILL.md) · [情侣](references/couple.md) · [好友](references/friendship.md) · [群聊](references/group.md) |
 | 写新读取器或统计量 | [字段规范](docs/formats.md) · [Python 扩展示例](examples/extension.py) · [指标说明](docs/methods.md) |
 | 找跨年材料 | [本地检索与可选 ONNX 模型](docs/reading.md) · [话题分组](chat_yearbook/discovery.py) |
-| 调整书页与图册 | [交互网页](chat_yearbook/edition.py) · [版式和插画](chat_yearbook/assets) · [图册](chat_yearbook/album.py) |
+| 调整书页与图册 | [交互网页](chat_yearbook/edition.py) · [版式和插画](chat_yearbook/assets) · [分场景图表](chat_yearbook/plates.py) · [图册](chat_yearbook/album.py) |
 | 验证或打包 | [贡献指南](CONTRIBUTING.md) · [Skill 打包脚本](scripts/build_skill.py) |
 
 已有 `chat-yearbook` 用户可以继续使用 `python3 -m chat_yearbook`、`demo`、`analyze` 和旧的 Python API。项目使用 [MIT 许可证](LICENSE)。

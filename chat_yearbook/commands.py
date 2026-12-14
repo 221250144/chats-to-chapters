@@ -5,10 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from .adapters import load
+from .analysis import _aggregate
 from .edition import compose
 from .manuscript import MODES, coverage, edition_draft, proofread, resolve
 from .model import InputError
 from .notes import load_config
+from .plates import select_plates
 from .research import passages, prepare
 
 SAMPLES = {
@@ -31,6 +33,12 @@ def add_commands(commands, source, dates):
     )
     page.add_argument("--config", type=Path, help="使用书稿绑定的来源和日期范围")
     page.add_argument("--after", type=int, default=0, help="从上一批的 next_after 继续")
+    page.add_argument(
+        "--positions",
+        type=int,
+        nargs="+",
+        help="一次定位 1 至 30 个编号所在的完整片段，按时间合并去重",
+    )
     page.add_argument("--person", help="只读该成员参与的片段，例如 P3")
     page.add_argument("--limit", type=int, default=5, help="每批 1 至 30 段")
     page.add_argument("--show-text", action="store_true", help="将命中片段原文打印到当前终端")
@@ -51,6 +59,11 @@ def add_commands(commands, source, dates):
         "--include-quotes", action="store_true", help="在网页和 Markdown 中嵌入挑选过的原句"
     )
     build.add_argument("--album", action="store_true", help="另存九张 PNG、九页 PDF、预览和 ZIP")
+    build.add_argument(
+        "--story-album",
+        action="store_true",
+        help="用书稿 plate 的专属短文制作图册，包含 --album，原始引文不会自动入图",
+    )
     demo = commands.add_parser("showcase", help="从虚构数据重建情侣、好友、群聊三套完整示例")
     demo.add_argument("-o", "--output", type=Path, default=Path("out/chapters"))
     demo.add_argument("--mode", choices=MODES)
@@ -70,6 +83,7 @@ def showcase(dest, mode=None, album=False):
             strict=True,
             include_quotes=True,
             album=album,
+            story_album=album,
         )
     return stats
 
@@ -97,11 +111,25 @@ def edition_command(args):
             after=args.after,
             limit=args.limit,
             person=args.person,
+            positions=args.positions,
             show_text=args.show_text,
         )
     if args.action == "verify":
         book = resolve(tx, load_config(args.config))
         result = coverage(tx, book, strict=args.strict)
+        messages = tx.select(book.since, book.until)
+        data = _aggregate(tx, messages, book.notes.terms, book.exact_terms)
+        plates = select_plates(data, messages, book)
+        result["chart_plan"] = [
+            {
+                "page": i,
+                "chart": p.key,
+                "title": p.title,
+                "metric": p.value,
+                **({"detail": p.body} if args.show_text else {}),
+            }
+            for i, p in enumerate(plates, 1)
+        ]
         if args.show_text:
             result["review"] = list(proofread(tx, book))
         return result
@@ -114,6 +142,7 @@ def edition_command(args):
         config=config,
         strict=args.strict,
         album=args.album,
+        story_album=args.story_album,
         include_quotes=args.include_quotes,
     )
 

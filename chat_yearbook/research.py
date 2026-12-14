@@ -15,6 +15,118 @@ from .report import _publish
 from .scenes import chunks
 
 
+def _trail(messages):
+    """Repeated short lines across dates, longest gaps and dated explicit replies.
+
+    Candidate text is used only in memory. Leads contain positions, dates and counts.
+    Bound stored occurrences per key and never emit tokens, hashes or source IDs.
+    """
+    repeats = {}
+    links = []
+    gaps = []
+    last = None
+    start = messages[0].pos
+    for m in messages:
+        if last and (m.at.date() - last.at.date()).days > 1:
+            gaps.append(
+                {
+                    "before": last.pos,
+                    "after": m.pos,
+                    "empty_days": (m.at.date() - last.at.date()).days - 1,
+                }
+            )
+        if m.target and m.target >= start:
+            target = messages[m.target - start]
+            if target.who != m.who and target.at.date() != m.at.date():
+                links.append(
+                    {
+                        "before": target.pos,
+                        "after": m.pos,
+                        "days": (m.at.date() - target.at.date()).days,
+                    }
+                )
+        text = m.text.strip().casefold()
+        if 0 < len(text) <= 60:
+            if text not in repeats:
+                repeats[text] = [m, m, None, 1]
+            else:
+                row = repeats[text]
+                row[1] = m
+                row[3] += 1
+                if m.who != row[0].who and row[2] is None:
+                    row[2] = m
+        last = m
+
+    def rank(item):
+        text, (first, last, other, count) = item
+        return (
+            other is not None,
+            first.at.year != last.at.year,
+            len(text) >= 3,
+            min(len(text), 20),
+            (last.at - first.at).days,
+            -count,
+        )
+
+    recurring = []
+    for _, (first, last, other, count) in sorted(
+        ((k, v) for k, v in repeats.items() if v[0].at.date() < v[1].at.date()),
+        key=rank,
+        reverse=True,
+    )[:24]:
+        recurring.append(
+            {
+                "first": first.pos,
+                "another_speaker": other.pos if other else None,
+                "last": last.pos,
+                "count": count,
+            }
+        )
+    return {
+        "repeated_lines": recurring,
+        "returns": sorted(gaps, key=lambda x: -x["empty_days"])[:12],
+        "later_replies": sorted(links, key=lambda x: -x["days"])[:12],
+    }
+
+
+def _duets(data, parts):
+    """Find pair entrances, including people without any attributed replies."""
+    from collections import defaultdict
+    from itertools import combinations
+
+    all_people = data["people"]
+    # Avoid an unbounded quadratic expansion on a large public room.
+    focus = sorted(all_people, key=lambda p: (-all_people[p]["messages"], int(p[1:])))[:16]
+    watched = set(focus)
+    samples = {}
+    counts = Counter()
+    directions = {(e["from"], e["to"]): e["quotes"] for e in data["edges"]}
+    years = defaultdict(dict)
+    for part in parts:
+        who = sorted(watched.intersection(m.who for m in part), key=lambda p: int(p[1:]))
+        if len(who) < 2:
+            continue
+        for pair in combinations(who, 2):
+            counts[pair] += 1
+            score = (len(who), -len(part))
+            if pair not in samples or score < samples[pair][0]:
+                samples[pair] = (score, part[0].pos)
+            years[pair].setdefault(str(part[0].at.year), part[0].pos)
+    result = []
+    for a, b in combinations(sorted(focus, key=lambda p: int(p[1:])), 2):
+        result.append(
+            {
+                "people": [a, b],
+                "together": counts[a, b],
+                "entry": samples.get((a, b), (0, None))[1],
+                "first_by_year": years[a, b],
+                "a_quotes_b": directions.get((a, b), 0),
+                "b_quotes_a": directions.get((b, a), 0),
+            }
+        )
+    return result
+
+
 def leads(tx, *, since="", until="", clusters=4, model_dir=None):
     """Mix peak, typical and quieter slices with per-speaker and explicit quote candidates."""
     messages = tx.select(since, until)
@@ -24,6 +136,7 @@ def leads(tx, *, since="", until="", clusters=4, model_dir=None):
     pair_edges = {}
     people = {}
     chunks_count = 0
+    entries = {}
     for part in chunks(messages):
         chunks_count += 1
         first, last = part[0], part[-1]
@@ -46,6 +159,7 @@ def leads(tx, *, since="", until="", clusters=4, model_dir=None):
         }
         yearly.setdefault(year, []).append(summary)
         for p, n in count.items():
+            entries.setdefault(p, {}).setdefault(year, [first.pos, last.pos])[1] = last.pos
             key = (len(count) > 1, bool(links), n, len(part))
             if p not in people or key > people[p][0]:
                 people[p] = (key, first.pos)
@@ -62,7 +176,10 @@ def leads(tx, *, since="", until="", clusters=4, model_dir=None):
             else None,
             "last": rows[-1],
         }
-    speakers = {p: {"passage": people[p][1], **stats} for p, stats in data["people"].items()}
+    speakers = {
+        p: {"passage": people[p][1], "year_bounds": entries[p], **stats}
+        for p, stats in data["people"].items()
+    }
     edges = [{**e, "example": pair_edges[e["from"], e["to"]]} for e in data["edges"]]
     groups = (
         discover(tx, k=clusters, model_dir=model_dir, since=since, until=until) if clusters else []
@@ -76,6 +193,8 @@ def leads(tx, *, since="", until="", clusters=4, model_dir=None):
         "speakers": speakers,
         "directions": edges,
         "clusters": groups,
+        "trails": _trail(messages),
+        "duets": _duets(data, chunks(messages)) if tx.kind == "group" else [],
     }
 
 
@@ -104,16 +223,33 @@ def prepare(tx, output, *, mode=None, since="", until="", clusters=4, model_dir=
     }
 
 
-def passages(tx, *, since="", until="", after=0, limit=5, person=None, show_text=False):
+def passages(
+    tx, *, since="", until="", after=0, limit=5, person=None, show_text=False, positions=None
+):
     """A cursor over complete chunks. Limit input size even for huge archives."""
     if type(limit) is not int or type(after) is not int or not 1 <= limit <= 30 or after < 0:
         raise InputError("批量大小为 1 至 30，游标须为非负整数。")
     items = tx.select(since, until)
     if after > items[-1].pos or (person and not any(m.who == person for m in items)):
         raise InputError("游标或成员不在此范围内。")
+    if positions is not None:
+        if (
+            after
+            or person
+            or not 1 <= len(positions) <= 30
+            or any(
+                type(pos) is not int or not items[0].pos <= pos <= items[-1].pos
+                for pos in positions
+            )
+        ):
+            raise InputError("--positions 需要范围内的 1 至 30 个编号，不能与游标或成员过滤混用。")
+        selected = set(positions)
+        limit = 30
     result = []
     next_cursor = None
     for part in chunks(items):
+        if positions is not None and not any(m.pos in selected for m in part):
+            continue
         if part[-1].pos <= after or (person and not any(m.who == person for m in part)):
             continue
         if len(result) == limit:

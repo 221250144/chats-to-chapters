@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import combinations
 
 from .model import InputError, Transcript
 from .notes import Notes, _string, draft, validate
@@ -27,6 +28,9 @@ class Piece:
     quotes: tuple[int, ...]
     title: str = field(repr=False)
     body: str = field(repr=False)
+    page: int = 0
+    caption: str = field(default="", repr=False)
+    beats: tuple[tuple[int, str], ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,7 @@ class Book:
     notes: Notes = field(repr=False)
     subtitle: str = field(repr=False)
     pieces: tuple[Piece, ...] = field(repr=False)
+    exact_terms: tuple[str, ...] = ()
 
 
 def edition_draft(tx: Transcript, *, mode=None, since="", until=""):
@@ -51,6 +56,7 @@ def edition_draft(tx: Transcript, *, mode=None, since="", until=""):
         since=since,
         until=until,
         subtitle="",
+        exact_terms=[],
         title="围坐的日子" if chosen == "group" else "一来一往",
     )
     return result
@@ -92,10 +98,22 @@ def resolve(tx: Transcript, config: dict) -> Book:
             "body",
             "lines",
             "quotes",
+            "plate",
+            "beats",
         }:
-            raise InputError("解读仅支持 kind、title、body、people、lines 和 quotes。")
+            raise InputError(
+                "解读仅支持 kind、title、body、people、lines、quotes、beats 和 plate。"
+            )
         basic["readings"].append({k: v for k, v in row.items() if k in {"title", "body", "lines"}})
-    notes = validate(tx, basic, since=since, until=until)
+    notes = validate(tx, basic, since=since, until=until, _limit=48)
+    exact = config.get("exact_terms", [])
+    if (
+        not isinstance(exact, list)
+        or any(t not in notes.terms for t in exact)
+        or len(set(exact)) != len(exact)
+    ):
+        raise InputError("exact_terms 须为 terms 的无重复子集。")
+    pages = set()
     pieces = []
     seen = set()
     for i, (raw, note) in enumerate(zip(readings, notes.readings), 1):
@@ -124,8 +142,50 @@ def resolve(tx: Transcript, config: dict) -> Book:
         if identity in seen:
             raise InputError(f"第 {i} 篇与已有标题及证据重复。")
         seen.add(identity)
-        pieces.append(Piece(kind, people, note.lines, tuple(quotes), note.title, note.body))
-    return Book(template["mode"], since, until, notes, subtitle, tuple(pieces))
+        beats = raw.get("beats", [])
+        if not isinstance(beats, list) or len(beats) > 8:
+            raise InputError(f"第 {i} 篇 beats 需要一个数组，最多 8 个场景。")
+        stages = []
+        for beat in beats:
+            if (
+                not isinstance(beat, dict)
+                or set(beat) != {"at", "body"}
+                or type(beat["at"]) is not int
+                or beat["at"] not in note.lines
+                or (stages and beat["at"] <= stages[-1][0])
+            ):
+                raise InputError(f"第 {i} 篇每个场景需要递增的证据位置 at 和正文 body。")
+            stages.append((beat["at"], _string(beat["body"], 400)))
+        page, caption = 0, ""
+        if "plate" in raw:
+            card = raw["plate"]
+            if (
+                not isinstance(card, dict)
+                or set(card) != {"page", "caption"}
+                or type(card["page"]) is not int
+                or not 1 <= card["page"] <= 9
+                or card["page"] in pages
+            ):
+                raise InputError(
+                    f"第 {i} 篇 plate 需要一个未用过的 1 至 9 页码 page 和短文 caption。"
+                )
+            page = card["page"]
+            caption = _string(card["caption"], 72)
+            pages.add(page)
+        pieces.append(
+            Piece(
+                kind,
+                people,
+                note.lines,
+                tuple(quotes),
+                note.title,
+                note.body,
+                page,
+                caption,
+                tuple(stages),
+            )
+        )
+    return Book(template["mode"], since, until, notes, subtitle, tuple(pieces), tuple(exact))
 
 
 def coverage(tx: Transcript, book: Book, *, strict=False):
@@ -167,6 +227,40 @@ def coverage(tx: Transcript, book: Book, *, strict=False):
     return {
         "mode": book.mode,
         "pieces": len(book.pieces),
+        "scene_paragraphs": sum(len(p.beats) for p in book.pieces),
+        "story_pages": sorted(piece.page for piece in book.pieces if piece.page),
+        "year_pieces": {
+            str(y): sum(
+                piece.kind == "year" and tx.messages[piece.lines[0] - 1].at.year == y
+                for piece in book.pieces
+            )
+            for y in years
+        },
+        "cross_year_pieces": [
+            i
+            for i, piece in enumerate(book.pieces, 1)
+            if len({tx.messages[j - 1].at.year for j in piece.lines}) > 1
+        ],
+        "single_day_portraits": [
+            i
+            for i, piece in enumerate(book.pieces, 1)
+            if piece.kind == "profile"
+            and len(
+                {
+                    tx.messages[j - 1].day
+                    for j in piece.lines
+                    if tx.messages[j - 1].who in piece.people
+                }
+            )
+            == 1
+        ],
+        "unwritten_pairs": [
+            list(pair)
+            for pair in combinations(sorted(profiled, key=lambda p: int(p[1:])), 2)
+            if frozenset(pair) not in pairs
+        ]
+        if len(profiled) <= 16
+        else None,
         "evidence": len(evidence),
         "selected_quotes": len(quoted),
         "years_with_evidence": sorted(covered),
@@ -204,5 +298,7 @@ def proofread(tx: Transcript, book: Book):
             "people": piece.people,
             "title": piece.title,
             "body": piece.body,
+            "beats": [{"at": k, "body": v} for k, v in piece.beats],
+            "plate": {"page": piece.page, "caption": piece.caption} if piece.page else None,
             "evidence": lines,
         }
