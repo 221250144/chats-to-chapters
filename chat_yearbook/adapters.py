@@ -1,4 +1,4 @@
-"""File readers for generic chat, QQ text exports, QCE JSON and ChatLab 0.0.2."""
+"""Readers for generic chat, QQ, WeChat merged forwards and ChatLab 0.0.2."""
 
 from __future__ import annotations
 
@@ -10,8 +10,9 @@ from pathlib import Path
 from typing import Iterator, Optional
 
 from .model import CN, InputError, Record, Transcript, normalize
+from .wechat import read_wechat
 
-FORMATS = ("auto", "jsonl", "json", "csv", "qce", "chatlab")
+FORMATS = ("auto", "jsonl", "json", "csv", "qce", "chatlab", "wechat", "wechat-group")
 
 
 def _id(value) -> str:
@@ -251,6 +252,8 @@ def _read(fp, fmt, suffix):
         yield from _rows(_jsonl(fp), fmt)
         return
     data = json.load(fp, object_pairs_hook=_object)
+    if isinstance(data, dict) and "chatInfo" in data and "chunked" in data:
+        raise InputError("这是 QCE 分块清单，请在导出选项中选择普通单文件 JSON。")
     if isinstance(data, list) and fmt == "json":
         yield from _rows(data, fmt)
     elif isinstance(data, dict) and isinstance(data.get("messages"), list):
@@ -273,6 +276,12 @@ def load(path, *, fmt="auto", zone=CN) -> Transcript:
     """Read only the requested path. File extension selects the generic container."""
     path = Path(path)
     try:
+        if fmt in ("wechat", "wechat-group") or (
+            fmt == "auto" and path.suffix.lower() in (".txt", ".zip")
+        ):
+            return normalize(
+                read_wechat(path, group=fmt == "wechat-group"), zone=zone, minute_precision=True
+            )
         with path.open(encoding="utf-8-sig", newline="") as fp:
             return normalize(_read(fp, fmt, path.suffix.lower()), zone=zone)
     except InputError:

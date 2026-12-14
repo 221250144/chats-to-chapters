@@ -39,10 +39,19 @@ class Message:
     who: str
     text: str = field(repr=False)
     target: Optional[int] = None
+    minute_precision: bool = False
 
     @property
     def day(self) -> str:
         return self.at.date().isoformat()
+
+    @property
+    def iso_time(self) -> str:
+        return self.at.isoformat(timespec="minutes" if self.minute_precision else "auto")
+
+    @property
+    def clock(self) -> str:
+        return self.at.strftime("%H:%M" if self.minute_precision else "%H:%M:%S")
 
 
 @dataclass(frozen=True)
@@ -75,7 +84,9 @@ class Transcript:
         return selected
 
 
-def normalize(records: Iterable[Optional[Record]], *, zone: timezone = CN) -> Transcript:
+def normalize(
+    records: Iterable[Optional[Record]], *, zone: timezone = CN, minute_precision: bool = False
+) -> Transcript:
     """Normalize a single conversation. None denotes a deliberately skipped record."""
     skipped = duplicates = unmatched = 0
     items = []
@@ -122,6 +133,8 @@ def normalize(records: Iterable[Optional[Record]], *, zone: timezone = CN) -> Tr
     originals = {}
     messages = []
     digest = hashlib.sha256()
+    if minute_precision:
+        digest.update(b"minute-precision\n")
     for pos, r in enumerate(items, 1):
         who = people.setdefault(r.sender, f"P{len(people) + 1}")
         at = r.at.astimezone(zone)
@@ -134,7 +147,7 @@ def normalize(records: Iterable[Optional[Record]], *, zone: timezone = CN) -> Tr
                 unmatched += 1
         if r.key:
             originals[r.key] = (pos, r.sender_check)
-        messages.append(Message(pos, at, who, r.text, target))
+        messages.append(Message(pos, at, who, r.text, target, minute_precision))
         # An edit, a changed participant or a re-ordered tie invalidates positional notes.
         values = [r.room, r.kind, at.isoformat(), r.sender, r.key, r.reply, r.text, target]
         digest.update(

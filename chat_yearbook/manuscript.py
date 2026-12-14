@@ -375,7 +375,7 @@ def proofread(tx: Transcript, book: Book):
             row = {
                 "pos": n,
                 "who": m.who,
-                "time": m.at.isoformat(),
+                "time": m.iso_time,
                 "text": m.text,
                 "selected": n in piece.quotes,
             }

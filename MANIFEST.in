@@ -4,7 +4,7 @@ include docs/editions.md docs/preview/album.png docs/preview/editions.png
 include examples/books/couple.html examples/books/group.html examples/books/friendship.html
 include scripts/chapters.py scripts/build_skill.py scripts/showcase.py
 include CONTRIBUTING.md SECURITY.md
-include docs/formats.md docs/methods.md docs/reading.md
+include docs/export.md docs/formats.md docs/methods.md docs/reading.md
 include docs/figures/duo.svg docs/figures/group.svg
 include examples/__init__.py examples/extension.py examples/discover.py
 include scripts/__init__.py scripts/reproduce.py

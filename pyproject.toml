@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chats-to-chapters"
-version = "0.3.2"
+version = "0.4.0"
 description = "Chats to Chapters — a conversation analysis toolkit for illustrated, evidence-backed keepsakes"
 readme = "README.md"
 requires-python = ">=3.9"

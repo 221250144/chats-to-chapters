@@ -121,7 +121,7 @@ def _piece(tx, book, piece, i, include_quotes, markdown_quotes):
                     md.append("⋯")
             previous = n
             label = names[m.who]
-            clock = m.at.strftime("%H:%M:%S")
+            clock = m.clock
             color = (int(m.who[1:]) - 1) % 6 if book.mode == "group" else 2 if m.who == "P1" else 1
             html.append(
                 f'<blockquote><div><b class="c{color}">{esc(label)}</b><time>{clock}</time></div><p>{_rich(m.text)}</p></blockquote>'

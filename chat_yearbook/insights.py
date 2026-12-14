@@ -52,11 +52,14 @@ def captions(data, names):
     edges = data["edges"]
 
     if gaps:
+        scale, unit = (60, "分钟") if data.get("time_precision") == "minute" else (1, "秒")
         gap_text = "，".join(
-            f"{display(p)} {people[p]['median_gap_seconds']:g} 秒"
+            f"{display(p)} {people[p]['median_gap_seconds'] / scale:g} {unit}"
             for p in sorted(gaps, key=lambda p: -people[p]["switches"])[:2]
         )
         gap_body = f"同一段里换人接话，{gap_text}。这里取的是各自的中位数。"
+        if scale == 60:
+            gap_body += "同一分钟内的两句，记录的间隔为零。"
     else:
         gap_body = "这段时间里，没有两个人在同一段对话里接连发言。"
     if edges:

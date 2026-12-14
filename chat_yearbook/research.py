@@ -424,7 +424,7 @@ def passages(
             break
         lines = []
         for m in part:
-            line = {"pos": m.pos, "who": m.who, "time": m.at.isoformat()}
+            line = {"pos": m.pos, "who": m.who, "time": m.iso_time}
             if m.target and m.target >= items[0].pos:
                 line["target"] = m.target
             if show_text:

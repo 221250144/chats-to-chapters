@@ -115,3 +115,45 @@ class SkillTests(unittest.TestCase):
             self.assertEqual(
                 hashlib.sha256(actual).digest(), hashlib.sha256(reference.read_bytes()).digest()
             )
+
+    def test_guide_examples_in_installed_skill(self):
+        guide = (self.install / "docs/export.md").read_text(encoding="utf-8")
+        qq = self.root / "qq.json"
+        wx = self.root / "聊天记录.txt"
+        for path, lang in ((qq, "json"), (wx, "txt")):
+            sample = re.search(rf"```{lang}\n(.*?)\n```", guide, re.S)[1]
+            path.write_text(sample, encoding="utf-8")
+            inspected = self.command("inspect", path)
+            self.assertEqual(inspected["messages"], 2)
+            self.assertEqual(len(inspected["people"]), 2)
+            self.assertEqual(inspected["skipped"], int(path == wx))
+            self.assertEqual(inspected["matched"], int(path == qq))
+        self.assertEqual(self.command("build", qq, "-o", "qq-book")["messages"], 2)
+        extracted = self.command("extract-qq", qq, "-o", "text")
+        self.assertEqual(extracted["files"][0]["matched"], 1)
+        text = self.root / "text/001.jsonl"
+        self.assertEqual(self.command("inspect", text), self.command("inspect", qq))
+        self.assertEqual(self.command("analyze", text, "-o", "report")["quotes"], 1)
+        package = self.root / "微信 合并转发.zip"
+        with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as bundle:
+            bundle.write(wx, "选段/聊天记录.txt")
+            bundle.writestr("选段/图片.jpg", b"ignored")
+        self.assertEqual(self.command("inspect", package), self.command("inspect", wx))
+        self.assertEqual(
+            self.command("read", package)["passages"][0]["lines"][0]["time"],
+            "2025-05-06T09:10+08:00",
+        )
+        self.assertEqual(self.command("build", package, "-o", "wx-book")["messages"], 2)
+        html = (self.root / "wx-book/index.html").read_text(encoding="utf-8")
+        self.assertIn("同一分钟", html)
+        for secret in ("不足1秒", "不到一秒", "09:10:00", "北门见", "展览今天开门吗", "小南"):
+            self.assertNotIn(secret, html)
+        group = ("--format", "wechat-group")
+        self.assertEqual(self.command("inspect", wx, *group)["kind"], "group")
+        self.assertEqual(self.command("prepare", wx, *group, "-o", "draft")["mode"], "group")
+        config = ("--config", "draft/book.json")
+        self.command("verify", package, *group, *config)
+        self.command("build", package, *group, *config, "-o", "wx-group")
+        group_html = (self.root / "wx-group/index.html").read_text(encoding="utf-8")
+        self.assertIn("最热闹的一个小时", group_html)
+        self.assertNotIn("09:10:00", group_html)

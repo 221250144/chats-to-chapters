@@ -1,6 +1,6 @@
 # 如何把一种聊天格式接进来
 
-一次只读一个会话。输入是 UTF-8 文本，允许 BOM。按扩展名推断容器，也可用 `--format jsonl|csv|json|qce|chatlab` 指定。仓库不包含登录、读取客户端数据库或提取密钥的代码。
+聊天还在手机或电脑上时，先看 [QQ 与微信导出指南](export.md)。一次只读一个会话。文本使用 UTF-8，允许 BOM。按扩展名推断容器，也可用 `--format jsonl|csv|json|qce|chatlab|wechat|wechat-group` 指定。仓库不包含登录、读取客户端数据库或提取密钥的代码。
 
 ## 三条消息就可以开始
 
@@ -45,6 +45,8 @@ c,2025-01-02 10:20,sun,出发了,
 | --- | --- |
 | [QQ Chat Exporter 普通 JSON](https://github.com/shuakami/qq-chat-exporter/blob/v6.3.2/qq-chat-export-core/src/types.rs) | 根对象含 `chatInfo` 和 `messages`。时间戳用毫秒。`content.elements` 中只拼接 `text` 与具名 `at`。`reply` 提供目标 ID，若带 `senderUin` 还需核对作者。系统消息、撤回、图片和嵌套转发不计。暂不处理压缩包、简化 JSON 和 HTML。 |
 | QQ 文字 JSONL | 见下文 `qq-text-v2`。扩展名 `.jsonl` 或 `.ndjson`，读取 `text` 与独立的引用标识。 |
+| [QQ 批量整理](export.md#多个会话只保留文字) | `extract-qq` 接受一份或多份 QCE 普通 JSON，按文件输出上述通用 JSONL 格式。`id` 与 `replyTo` 使用文件内序号，`sender` 使用发言代号。`summary.json` 仅用来核对，不作为会话输入。 |
+| [微信合并转发](export.md#导出微信) | `.txt` 或 `.zip`。ZIP 内须有且仅有一份名为 `聊天记录.txt` 的未加密文本，支持存储或 Deflate，文本上限 64 MiB。每条以 `·昵称` 和 `2025年5月6日 09:10` 两行开头，随后可以有多行正文。昵称用作发言标识。常见的独立附件占位行会被略过。文本本身以中点开头或含引用预览时请人工检查。群聊可显式指定 `--format wechat-group`。 |
 | [ChatLab 0.0.2](https://docs.chatlab.fun/standard/chatlab-format) | 根对象含 `chatlab.version`、`meta.type`、`messages`，或首行是 `_type=header` 的 JSONL。跳过成员信息，仅统计数字 `type=0` 的 `content`，时间戳用秒。支持额外存在的 `platformMessageId` 和 `replyToMessageId` 作为引用线索。没有这两个扩展字段时不会恢复引用。 |
 
 QQ 文字 JSONL 的最小结构如下。此格式是对 QQ 文字导出的约定，和上面 QCE 原始 JSON 分开处理。

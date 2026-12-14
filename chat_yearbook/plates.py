@@ -193,7 +193,7 @@ def _busy(messages):
     # Preserve the rolling-hour statistic and give a short burst a readable scale.
     if duration < 12 * 60:
         step, unit, label = 60, "一分钟", "前十二分钟"
-    elif duration < 30 * 60:
+    elif duration < 30 * 60 and not section[0].minute_precision:
         step, unit, label = 150, "两分半", "前半小时"
     else:
         step, unit, label = 300, "五分钟", "这一个小时"
@@ -228,7 +228,7 @@ def _busy(messages):
         f.finish(342),
         "最热闹的一个小时",
         f"{best:,} 条",
-        f"从 {origin:%Y.%m.%d %H:%M:%S} 开始的一小时里，有 {len(people):,} 位成员说过话。",
+        f"从 {origin:%Y.%m.%d} {section[0].clock} 开始的一小时里，有 {len(people):,} 位成员说过话。",
         f"其中 {sum(v > 1 for v in people.values()):,} 人不止一次开口。图中最密的{unit}留下 {max(counts.values()):,} 条文字。",
     )
 
@@ -287,7 +287,9 @@ def _day_pairs(data, names):
 
 def _switches(messages, names):
     # Difference between adjacent messages, never response time unless a link exists.
-    series = {p: [0] * 6 for p in names}
+    minutes = messages[0].minute_precision
+    limits = (60, 120, 180, 300, 600) if minutes else (1, 10, 30, 60, 300)
+    series = {p: [0] * (len(limits) + 1) for p in names}
     for i, m in enumerate(messages):
         if i == 0:
             continue
@@ -295,11 +297,26 @@ def _switches(messages, names):
         if m.who == prev.who or starts_session(prev, m):
             continue
         delta = (m.at - prev.at).total_seconds()
-        j = sum(delta >= limit for limit in [1, 10, 30, 60, 300])
+        j = sum(delta >= limit for limit in limits)
         series[m.who][j] += 1
     count = sum(sum(v) for v in series.values())
     if not count:
         return None
+    if minutes:
+        same = sum(values[0] for values in series.values())
+        return _pair_histogram(
+            7,
+            "switches",
+            "换人说话时，隔了几分钟",
+            "按消息标出的分钟数相减，颜色代表后一句的作者。",
+            ["同一分钟", "1 分", "2 分", "3–4 分", "5–9 分", "10–29 分"],
+            series,
+            names,
+            "同一分钟里的接话",
+            f"{same / count:.1%}",
+            f"同一段里换人说话 {count:,} 次，其中 {same:,} 次两句话的时间标在同一分钟。",
+            "原始记录只保留到分钟，两句之间的实际时长无法确定。",
+        )
     fast = sum(sum(values[:4]) for values in series.values())
     return _pair_histogram(
         7,

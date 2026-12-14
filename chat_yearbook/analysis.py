@@ -180,7 +180,8 @@ def _aggregate(transcript, messages, terms, exact_terms=(), term_exclusions=None
     return {
         "schema": 1,
         "kind": transcript.kind,
-        "period": {"start": messages[0].at.isoformat(), "end": messages[-1].at.isoformat()},
+        "period": {"start": messages[0].iso_time, "end": messages[-1].iso_time},
+        **({"time_precision": "minute"} if messages[0].minute_precision else {}),
         "summary": {
             "messages": len(messages),
             "speakers": len(people),

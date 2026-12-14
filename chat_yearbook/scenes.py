@@ -30,8 +30,7 @@ class Scene:
             data["score"] = round(self.score, 6)
         if show_text:
             data["lines"] = [
-                {"pos": m.pos, "time": m.at.isoformat(), "who": m.who, "text": m.text}
-                for m in self.lines
+                {"pos": m.pos, "time": m.iso_time, "who": m.who, "text": m.text} for m in self.lines
             ]
         return data
 

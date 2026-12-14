@@ -34,7 +34,7 @@ FILES = (
         f"references/{name}.md"
         for name in ("couple", "friendship", "group", "storytelling", "visualization")
     ),
-    *(f"docs/{name}.md" for name in ("editions", "formats", "methods", "reading")),
+    *(f"docs/{name}.md" for name in ("editions", "export", "formats", "methods", "reading")),
     *(f"examples/{name}.py" for name in ("__init__", "discover", "extension")),
     *(
         f"chat_yearbook/{name}.py"
@@ -48,6 +48,7 @@ FILES = (
             "commands",
             "discovery",
             "edition",
+            "extract",
             "figures",
             "insights",
             "manuscript",
@@ -59,6 +60,7 @@ FILES = (
             "research",
             "scenes",
             "semantic",
+            "wechat",
         )
     ),
     *(

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .adapters import FORMATS, load
 from .commands import add_commands, edition_command, reading_scope
+from .extract import extract_qq, inspect_transcript
 from .model import InputError
 from .notes import draft, load_config
 from .progress import attach_progress
@@ -25,8 +26,22 @@ def _parser():
     demo.add_argument("-o", "--output", type=Path, default=Path("out/demo"), help="默认 out/demo")
     source = argparse.ArgumentParser(add_help=False)
     source.add_argument("file", type=Path, help="单个会话文件")
-    source.add_argument("--format", choices=FORMATS, default="auto", help="默认按后缀和结构识别")
+    source.add_argument(
+        "--format",
+        choices=FORMATS,
+        default="auto",
+        help="默认按后缀和结构识别。微信合并转发只有一两位发言人的群请指定 wechat-group",
+    )
     commands.add_parser("inspect", parents=[source], help="核对输入范围、跳过数和发言人编号")
+    extract = commands.add_parser(
+        "extract-qq", help="把已导出的 QQ 普通 JSON 分别整理为文字 JSONL 和检查清单"
+    )
+    extract.add_argument(
+        "files", nargs="+", type=Path, help="一个或多个 QQ Chat Exporter 普通 JSON"
+    )
+    extract.add_argument(
+        "-o", "--output", required=True, type=Path, help="新的私有目录，含聊天原文"
+    )
     init = commands.add_parser("init", parents=[source], help="生成绑定当前输入的解读草稿")
     init.add_argument("-o", "--output", type=Path, required=True, help="写入新的 JSON 文件")
 
@@ -84,23 +99,11 @@ def _run(args):
         return edition_command(args)
     if args.action == "demo":
         return _demo(args.output)
+    if args.action == "extract-qq":
+        return extract_qq(args.files, args.output)
     tx = load(args.file, fmt=args.format)
     if args.action == "inspect":
-        people = {}
-        for m in tx.messages:
-            if m.who not in people:
-                people[m.who] = {"first_pos": m.pos, "messages": 0}
-            people[m.who]["messages"] += 1
-        return {
-            "kind": tx.kind,
-            "messages": len(tx.messages),
-            "first": tx.messages[0].at.isoformat(),
-            "last": tx.messages[-1].at.isoformat(),
-            "skipped": tx.skipped,
-            "duplicates": tx.duplicates,
-            "unmatched": tx.unmatched,
-            "people": people,
-        }
+        return inspect_transcript(tx)
     if args.action == "init":
         text = json.dumps(draft(tx), ensure_ascii=False, indent=2) + "\n"
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

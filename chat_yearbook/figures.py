@@ -213,9 +213,11 @@ def _day_ends(data, names):
     return f.finish(y + 12)
 
 
-def _bars(data, names, metric, number, title, subtitle, color, unit):
+def _bars(data, names, metric, number, title, subtitle, color, unit, *, divisor=1):
     f = Figure(number, title, subtitle)
     values = [(p, data["people"][p][metric]) for p in _rank(data)[:10]]
+    if divisor != 1:
+        values = [(p, v / divisor if v is not None else None) for p, v in values]
     peak = max([v or 0 for _, v in values] + [1])
     y = 110
     for p, v in values:
@@ -304,6 +306,7 @@ def _motifs(data, names):
 
 def figures(data: dict, aliases=None, *, stable=None):
     names = {p: (aliases or {}).get(p, p) for p in data["people"]}
+    minutes = data.get("time_precision") == "minute"
     return {
         "01-calendar": _calendar(data, names),
         "02-years": _years(data, names, stable),
@@ -330,9 +333,12 @@ def figures(data: dict, aliases=None, *, stable=None):
             "median_gap_seconds",
             7,
             "换人发言的间隔",
-            "同一段内，前一句来自他人时的间隔中位数。按发言量列出前十位。",
+            "按记录的分钟刻度计算间隔中位数。同一分钟记作 0 分钟。"
+            if minutes
+            else "同一段内，前一句来自他人时的间隔中位数。按发言量列出前十位。",
             BLUE,
-            "秒",
+            "分钟" if minutes else "秒",
+            divisor=60 if minutes else 1,
         ),
         "08-quotes": _matrix(data, names),
         "09-motifs": _motifs(data, names),

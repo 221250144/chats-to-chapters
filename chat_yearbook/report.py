@@ -112,7 +112,7 @@ def _render(data, notes, tx, plots, include_quotes):
         html.append("<blockquote>")
         for pos in reading.lines:
             m = tx.messages[pos - 1]
-            tag = f"{notes.aliases[m.who]} · {m.at.isoformat(sep=' ', timespec='seconds')[:19]} · #{pos}"
+            tag = f"{notes.aliases[m.who]} · {m.day} {m.clock} · #{pos}"
             text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", "�", m.text)
             html.append(f"<small>{escape(tag)}</small><p>{escape(text)}</p>")
             md.append(

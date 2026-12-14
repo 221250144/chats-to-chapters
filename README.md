@@ -6,6 +6,8 @@ Turn everyday conversations into chapters of your life.
 
 一个把聊天记录写成互动纪念册的开源 Agent Skill。给它一份已经导出的私聊或群聊，智能体回读对话，写下几年里变过的习惯、只有彼此懂的玩笑，或一群人怎样把一件事做成。Python 负责计算、核对引文和排版。
 
+**聊天还在手机或电脑上？**　[从手机迁移](docs/export.md#把手机记录带到电脑) · [导出 QQ 好友和群聊](docs/export.md#导出-qq) · [导出微信选段](docs/export.md#导出微信) · [检查文件](docs/export.md#检查文件)
+
 ## 三本真实手记
 
 ![脱敏后的三册手机封面，分别讲谁先开口、笑声的长度和群里最健谈的两个人](docs/preview/real-covers.png)
@@ -37,7 +39,11 @@ Windows PowerShell 可以使用 `git clone https://github.com/221250144/chats-to
 
 也可以从 [Actions](https://github.com/221250144/chats-to-chapters/actions/workflows/ci.yml) 中通过检查的 main 推送下载 `chats-to-chapters-skill.zip`，将整个文件夹解压到用户的 skills 目录。构建产物保存 30 天。
 
-把下面的文件名换成自己的。在当前智能体可以阅读这些聊天内容的前提下，直接告诉它想做什么。
+还没拿到文件，可以先问导出方法。
+
+> $chats-to-chapters 我的旧消息在安卓手机上，电脑是 Mac。怎样导出 QQ 和微信？先教我拿到文件并检查日期和人数，暂时不用读原文。
+
+已有文件，并允许当前智能体阅读这些聊天内容时，可以直接告诉它想做什么。
 
 > $chats-to-chapters 请用附件里的好友聊天记录做一本纪念册。覆盖所有年份，找找那些隔了很久又被接上的玩笑。两个人叫小南和阿北，成品不放原话。给我能直接打开的网页和九张图。
 
@@ -80,7 +86,13 @@ python3 -m venv .venv
 
 ## 换成自己的记录
 
-支持单会话的 JSON、JSONL、CSV、QQ Chat Exporter 普通 JSON、QQ 文字 JSONL，以及 ChatLab 0.0.2 的文字子集。其他平台可先转换成[通用格式](docs/formats.md)。项目不登录聊天软件，也不读取加密数据库。
+先看[消息导出指南](docs/export.md)。每个会话单独做一本书，项目不登录聊天软件，也不读取加密数据库。
+
+| 消息来源 | 可以直接用的文件 |
+| --- | --- |
+| [QQ 好友或群聊](docs/export.md#导出-qq) | QQ Chat Exporter 普通单文件 JSON 或 QQ 文字 JSONL。多份普通 JSON 可用 [`extract-qq`](docs/export.md#多个会话只保留文字) 分开保存文字 |
+| [Mac 微信合并转发](docs/export.md#导出微信) | 选段的原始 ZIP 或其中的 `聊天记录.txt`，时间只到分钟 |
+| [其他来源](docs/formats.md) | 通用 JSON、JSONL、CSV 或 ChatLab 0.0.2 的文字子集 |
 
 命令行也能独立运行。将私人文件放在仓库之外。
 
