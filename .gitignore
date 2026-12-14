@@ -72,6 +72,14 @@
 /docs/preview/*
 !/docs/preview/editions.png
 !/docs/preview/album.png
+# Individually reviewed, anonymized stills for the gallery.
+!/docs/preview/real-covers.png
+!/docs/preview/real-couple-opening.png
+!/docs/preview/real-couple-laughter.png
+!/docs/preview/real-friends-laughter.png
+!/docs/preview/real-friends-reunion.png
+!/docs/preview/real-group-lead.png
+!/docs/preview/real-group-rhythm.png
 !/examples/books/
 /examples/books/*
 !/examples/books/couple.html

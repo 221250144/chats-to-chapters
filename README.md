@@ -6,7 +6,15 @@ Turn everyday conversations into chapters of your life.
 
 一个把聊天记录写成互动纪念册的开源 Agent Skill。给它一份已经导出的私聊或群聊，智能体回读对话，写下几年里变过的习惯、只有彼此懂的玩笑，或一群人怎样把一件事做成。Python 负责计算、核对引文和排版。
 
-![情侣、好友、群聊三份虚构样书的手机封面](docs/preview/editions.png)
+## 三本真实手记
+
+![脱敏后的三册手机封面，分别讲谁先开口、笑声的长度和群里最健谈的两个人](docs/preview/real-covers.png)
+
+**[翻看六张内页](docs/gallery.md)**　·　[情侣篇](docs/gallery.md#情侣篇)　·　[好友篇](docs/gallery.md#好友篇)　·　[群聊篇](docs/gallery.md#群聊篇)
+
+三本手记都按真实聊天单独选题、写作和排版。截图保留了图表，人物用化名，年月改为相对时间，部分数字取整，原话和私人链接已移除。想看当前 Skill 的默认效果，可以打开下面的虚构样书。
+
+## 三本可以试读的样书
 
 | 打开虚构样书 | 里面写了什么 | 对照材料 |
 | --- | --- | --- |
@@ -14,7 +22,7 @@ Turn everyday conversations into chapters of your life.
 | [好友 · 路灯下见](examples/books/friendship.html) | 第一次见面认错了一棵树。后来再见时，碰头地点只要说四个字。 | [45 条对话](chat_yearbook/samples/friendship.jsonl) · [6 篇书稿](chat_yearbook/samples/friendship.json) |
 | [群聊 · 旧书摊的三个春天](examples/books/group.html) | 四个人轮班摆摊，一张交接表改了又改。可以按成员和搭档翻读。 | [60 条对话](chat_yearbook/samples/group.jsonl) · [14 篇书稿](chat_yearbook/samples/group.book.json) |
 
-在 GitHub 打开 HTML 文件后点 **Download raw file**，下载到本机用浏览器打开。页面内置插画、图表和交互，无需启动服务器。以上人物和对话全部虚构。
+在 GitHub 打开 HTML 文件后点 **Download raw file**，下载到本机用浏览器打开。页面内置插画、图表和交互，无需启动服务器。三本样书的人物和对话均为虚构。[预览样书封面](docs/preview/editions.png)
 
 ## 装进 Codex
 

@@ -22,7 +22,9 @@ python3 -m examples.extension
 CHAPTERS_TEST_ALBUM=1 python -m unittest tests.test_render -v
 ```
 
-修改排版或样稿后，先核对虚构数据再执行 `python -m scripts.showcase --update` 更新三本 HTML。加 `--preview` 可用当前机器的中文字体和浏览器重建 README 的两张预览图。人工检查预览，不要从个人成品目录截取示例。只有有意修改了虚构对话或书稿时，才在人工逐句审阅后更新 `scripts/build_skill.py` 的 `SAMPLES` 哈希。
+修改排版或样稿后，先核对虚构数据再执行 `python -m scripts.showcase --update` 更新三本 HTML。加 `--preview` 可重建虚构样书的封面合图和九图预览。人工检查预览。只有有意修改了虚构对话或书稿时，才在人工逐句审阅后更新 `scripts/build_skill.py` 的 `SAMPLES` 哈希。
+
+[真实手记图集](docs/gallery.md)单独维护，`showcase` 不会改写它。示例和测试仍只用虚构数据。请勿在 issue 或 PR 里附上私人网页、聊天原文或未脱敏截图。
 
 变更 Skill 指南时，应再用一份没写过书稿的虚构数据试读。检查关系不明时是否保持中性、未授权时是否避免取原文、明确引用和同场发言是否分开、旧稿是否会被误用。结构校验无法替代内容审读。
 
